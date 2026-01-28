@@ -1,12 +1,19 @@
 <template>
-  <BasicLayout />
+  <div id="App">
+    <template v-if="route.path.includes('/user')">
+      <RouterView />
+    </template>
+    <template v-else>
+      <BasicLayout />
+    </template>
+  </div>
 </template>
 
 <script setup>
+import { useRoute } from 'vue-router';
 import BasicLayout from './layout/BasicLayout.vue';
-import { useUserLoginStore } from './stores/userLogin';
-const userStore = useUserLoginStore();
-userStore.getUser();
+import index from '@/access/index'
+const route = useRoute();
 </script>
 
 <style scoped></style>

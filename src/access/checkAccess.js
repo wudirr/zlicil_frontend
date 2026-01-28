@@ -1,5 +1,6 @@
 import roleEnum from "@/common/roleEnum";
-function checkAccess(route,store){
+import { useUserLoginStore } from "@/stores/userLogin";
+function checkAccess(route){
     /* if (route.is_hidden) {
         return false;
     } */
@@ -8,7 +9,7 @@ function checkAccess(route,store){
         return true;
     }
     const needAccess = route.meta?.access;
-    const user = store.state.UserLogin?.loginUser;
+    const user = useUserLoginStore().loginUser;
     const userRole = user?.userRole ?? roleEnum.NO_LOGIN;
     //如果需要管理员权限,并且当前的用户不是管理员,这个时候我们直接返回false
     if (needAccess === roleEnum.IS_ADMIN && userRole !== roleEnum.IS_ADMIN) {
