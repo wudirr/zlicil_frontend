@@ -1,9 +1,9 @@
 <template>
   <div id="managerUser" style="max-width: 1440px; margin: 0 auto;">
     <a-space>
-      <a-input v-model:value="searchParams.id" placeholder="请输入id" style="max-width: 240px"/>
+      <a-input v-model:value="searchParams.id" placeholder="请输入id" style="max-width: 240px" @press-enter="doSearch"/>
       <span></span>
-      <a-input v-model:value="searchParams.userName" placeholder="请输入昵称" style="max-width: 240px"/>
+      <a-input v-model:value="searchParams.userName" placeholder="请输入昵称" style="max-width: 240px" @press-enter="doSearch"/>
       <a-button type="primary" @click="doSearch">搜索</a-button>
     </a-space>
     <div style="margin-bottom: 16px;"></div>

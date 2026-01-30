@@ -53,30 +53,6 @@ import routes from '@/common/routes';
 const current = ref(['/']);
 const userStore = useUserLoginStore();
 const items = ref([
-    /* {
-        key: '/',
-        icon: () => h(HomeOutlined),
-        label: '主页',
-        title: '主页',
-    },
-    {
-        key: '/about',
-        icon: () => h(AppstoreOutlined),
-        label: '关于我',
-        title: '关于我',
-    },
-    {
-        key: 'alipay',
-        label: h(
-            'a',
-            {
-                href: "https://github.com/wudirr",
-                target: '_blank',
-            },
-            '页面跳转',
-        ),
-        title: '页面跳转',
-    }, */
 ]);
 
 // 先获取一次登录用户，再根据角色过滤路由

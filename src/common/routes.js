@@ -6,9 +6,13 @@ import UserRegisterPage from '@/components/UserRegisterPage.vue';
 import ManagerUserPage from '@/components/ManagerUserPage.vue';
 import {
     HomeOutlined,
-    AppstoreOutlined
+    UserOutlined,
+    UploadOutlined,
+    PictureOutlined
 } from '@ant-design/icons-vue';
 import NoAuthPage from '@/components/NoAuthPage.vue';
+import AddPicturePage from '@/components/AddpicturePage.vue';
+import ManagerPicturePage from '@/components/ManagerPicturePage.vue';
 const routes = [{
         path: '/',
         name: '主页',
@@ -19,10 +23,28 @@ const routes = [{
         }
     },
     {
-        path: '/manager',
+        path: '/manager/user',
         name: '管理用户',
         component: ManagerUserPage,
-        icon: AppstoreOutlined,
+        icon: UserOutlined,
+        meta: {
+            access: roleEnum.IS_ADMIN
+        }
+    },
+    {
+        path: '/manager/picture',
+        name: '管理图片',
+        component: ManagerPicturePage,
+        icon: PictureOutlined,
+        meta: {
+            access: roleEnum.IS_ADMIN
+        }
+    },
+    {
+        path: '/uploadPicture',
+        name: '上传图片',
+        component: AddPicturePage,
+        icon: UploadOutlined,
         meta: {
             access: roleEnum.IS_ADMIN
         }

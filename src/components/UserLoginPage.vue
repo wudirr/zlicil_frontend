@@ -8,7 +8,6 @@
           <div class="auth-subtitle">欢迎回来，请登录您的企业账号</div>
         </div>
       </div>
-
       <a-form :model="formState" name="login" autocomplete="off" layout="vertical" @finish="onFinish"
         @finishFailed="onFinishFailed">
         <a-form-item label="账号" name="userAccount" :rules="[{ required: true, message: '账号长度 4 - 10 位' }]">

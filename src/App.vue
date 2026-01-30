@@ -1,6 +1,6 @@
 <template>
   <div id="App">
-    <template v-if="route.path.includes('/user')">
+    <template v-if="route.path.includes('/user') && !route.path.includes('/manager') ">
       <RouterView />
     </template>
     <template v-else>
