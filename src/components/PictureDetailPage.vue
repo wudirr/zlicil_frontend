@@ -1,0 +1,118 @@
+<template>
+  <div id="pictureDetailPage">
+    <a-row :gutter="[16, 16]">
+      <a-col :sm="24" :md="16" :large="16" :xl="16">
+        <a-card title="图片预览">
+          <a-image :src="pictureVO.url" style="max-height: 600px;object-fit: cover;" />
+        </a-card>
+      </a-col>
+      <a-col :sm="24" :md="8" :large="8" :xl="8">
+        <a-card>
+          <a-descriptions title="图片信息" :column="1">
+            <a-descriptions-item label="作者">
+              <a-space>
+                <a-avatar :src="user.userAvatar" size="medium"></a-avatar>
+                <div>{{ user.userName }}</div>
+              </a-space>
+            </a-descriptions-item>
+            <a-descriptions-item label="名称">{{ pictureVO.name }}</a-descriptions-item>
+            <a-descriptions-item label="简介">{{ pictureVO.introduction }}</a-descriptions-item>
+            <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
+            <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
+            <a-descriptions-item label="分辨率">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
+            <a-descriptions-item label="宽度">{{ pictureVO.picWidth }}</a-descriptions-item>
+            <a-descriptions-item label="高度">{{ pictureVO.picHeight }}</a-descriptions-item>
+            <a-descriptions-item label="比例">{{ pictureVO.picScale }}</a-descriptions-item>
+            <a-descriptions-item label="分类"><a-tag color="pink" :bordered="false">
+                {{ pictureVO.category || '默认' }}
+              </a-tag></a-descriptions-item>
+            <a-descriptions-item label="标签">
+              <a-tag v-for="tag in pictureVO.tags" color="cyan" :bordered="false">
+                {{ tag }}
+              </a-tag>
+            </a-descriptions-item>
+          </a-descriptions>
+          <a-space wrap>
+            <a-button v-if="canEdit" type="default" @click="doEdit">
+              编辑
+              <template #icon>
+                <EditOutlined />
+              </template>
+            </a-button>
+            <a-button v-if="canEdit" danger @click="doDelete">
+              删除
+              <template #icon>
+                <DeleteOutlined />
+              </template>
+            </a-button>
+          </a-space>
+
+        </a-card>
+      </a-col>
+    </a-row>
+  </div>
+</template>
+
+<script setup>
+import request from '@/common/request';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  ExclamationCircleOutlined
+} from '@ant-design/icons-vue';
+import { message, Modal } from 'ant-design-vue';
+import { onMounted, ref, createVNode } from 'vue';
+import { formatSize } from '@/common/formatUtil';
+import { useUserLoginStore } from '@/stores/userLogin';
+import { useRouter } from 'vue-router';
+import roleEnum from '@/common/roleEnum';
+const props = defineProps({
+  id: {
+    type: String,
+    required: true,
+    default: ''
+  }
+})
+const router = useRouter();
+const canEdit = ref();
+const pictureVO = ref({});
+const user = ref({});
+onMounted(async () => {
+  const res = await request.get('/api/picture/get/id', { id: props.id });
+  if (res?.code === 200) {
+    pictureVO.value = res.data;
+    user.value = res.data.user;
+    const loginUser = useUserLoginStore().loginUser;
+    if (loginUser?.id === user.value.id || loginUser?.userRole === roleEnum.IS_ADMIN) {
+      canEdit.value = true;
+    }
+  } else {
+    message.error(`查询失败${res.message}`);
+  }
+})
+const doEdit = () => {
+  router.push('/uploadPicture?id=' + pictureVO.value.id)
+}
+const doDelete = () => {
+  Modal.confirm({
+    title: '警告',
+    icon: createVNode(ExclamationCircleOutlined),
+    content: '您确认要删除这张图片',
+    okText: '确认',
+    cancelText: '取消',
+    centered: true,
+    onOk: deletePicture,
+  });
+}
+const deletePicture = async () => {
+  const res = await request.post('/api/picture/delete', { id: props.id });
+  if (res?.code === 200) {
+    message.success('删除成功');
+    router.push('/')
+  } else {
+    message.error('删除失败')
+  }
+}
+</script>
+
+<style scoped></style>

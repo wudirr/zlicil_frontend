@@ -29,7 +29,7 @@
                     </a-space>
                 </template>
                 <template v-else-if="column.key === 'tags'">
-                    <a-space>
+                    <a-space :wrap="true">
                         <a-tag color="green" v-for="tag in record.tags">
                             {{ tag }}
                         </a-tag>

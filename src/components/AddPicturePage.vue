@@ -65,7 +65,7 @@
                             </a-form-item>
                             <a-form-item label="标签" name="tags" class="form-item-custom" :rules="[{ required: true, message: '指定标签' }]">
                                 <a-select mode="tags" v-model:value="formData.tags" placeholder="添加标签，用回车分隔"
-                                    :options="tagOptions" size="large" class="custom-select">
+                                    :options="tagOptions" size="large" class="custom-select" :max-tag-count="maxTagCount">
                                 </a-select>
                             </a-form-item>
 
@@ -120,6 +120,7 @@ const tagOptions = ref([]);
 const route = useRoute();
 const title = ref('上传图片');
 const previewVisible = ref(false);
+const maxTagCount = ref(5);
 onMounted(async () => {
     if(route.query.id){
        const res = await request.get('/api/picture/get/id',{id: route.query.id});
@@ -156,9 +157,7 @@ const onSubmit = async () => {
     const res = await request.post('/api/picture/edit',formData.value);
     if(res?.code === 200){
         message.success('提交成功');
-        router.replace({
-            path: `/picture?id=${picture.value.id}`,
-        })
+        router.replace(`/picture/${picture.value.id}`)
     }else{
         message.error(`提交失败:${res.message}`)
     }

@@ -11,8 +11,9 @@ import {
     PictureOutlined
 } from '@ant-design/icons-vue';
 import NoAuthPage from '@/components/NoAuthPage.vue';
-import AddPicturePage from '@/components/AddpicturePage.vue';
+import AddPicturePage from '@/components/AddPicturePage.vue';
 import ManagerPicturePage from '@/components/ManagerPicturePage.vue';
+import PictureDetailPage from '@/components/PictureDetailPage.vue';
 const routes = [{
         path: '/',
         name: '主页',
@@ -39,6 +40,16 @@ const routes = [{
         meta: {
             access: roleEnum.IS_ADMIN
         }
+    },
+    {
+        path: '/picture/:id',
+        name: '查看图片',
+        component: PictureDetailPage,
+        is_hidden: true,
+        meta: {
+            access: roleEnum.IS_COMMON
+        },
+        props: true,
     },
     {
         path: '/uploadPicture',
