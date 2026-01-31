@@ -16,7 +16,7 @@
               </a-space>
             </a-descriptions-item>
             <a-descriptions-item label="名称">{{ pictureVO.name }}</a-descriptions-item>
-            <a-descriptions-item label="简介">{{ pictureVO.introduction }}</a-descriptions-item>
+            <a-descriptions-item label="简介">{{ pictureVO.introduction || '暂无简介' }}</a-descriptions-item>
             <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
             <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
             <a-descriptions-item label="分辨率">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
@@ -27,11 +27,26 @@
                 {{ pictureVO.category || '默认' }}
               </a-tag></a-descriptions-item>
             <a-descriptions-item label="标签">
-              <a-tag v-for="tag in pictureVO.tags" color="cyan" :bordered="false">
+              <a-tag v-for="tag in (pictureVO.tags || ['暂无'])" color="cyan" :bordered="false">
                 {{ tag }}
               </a-tag>
             </a-descriptions-item>
           </a-descriptions>
+          <a-space>
+            <a-button type="link" size="large" :ghost="true" @click="download">
+                <template #icon>
+                  <CloudDownloadOutlined />
+                </template>
+                下载
+              </a-button>
+              <a-button type="link" size="large" :ghost="true" href="https://github.com/wudirr" target="_blank">
+                <template #icon>
+                  <GithubOutlined />
+                </template>
+                赞助
+              </a-button>
+          </a-space>
+          <div style="margin-top: 28px;"></div>
           <a-space wrap>
             <a-button v-if="canEdit" type="default" @click="doEdit">
               编辑
@@ -46,7 +61,6 @@
               </template>
             </a-button>
           </a-space>
-
         </a-card>
       </a-col>
     </a-row>
@@ -58,7 +72,9 @@ import request from '@/common/request';
 import {
   DeleteOutlined,
   EditOutlined,
-  ExclamationCircleOutlined
+  ExclamationCircleOutlined,
+  CloudDownloadOutlined,
+  GithubOutlined
 } from '@ant-design/icons-vue';
 import { message, Modal } from 'ant-design-vue';
 import { onMounted, ref, createVNode } from 'vue';
@@ -66,6 +82,7 @@ import { formatSize } from '@/common/formatUtil';
 import { useUserLoginStore } from '@/stores/userLogin';
 import { useRouter } from 'vue-router';
 import roleEnum from '@/common/roleEnum';
+import { downloadImage } from '@/common/downloadUtil';
 const props = defineProps({
   id: {
     type: String,
@@ -112,6 +129,9 @@ const deletePicture = async () => {
   } else {
     message.error('删除失败')
   }
+}
+const download = () => {
+  downloadImage(pictureVO.value.url,pictureVO.value.name);
 }
 </script>
 

@@ -57,7 +57,7 @@ const routes = [{
         component: AddPicturePage,
         icon: UploadOutlined,
         meta: {
-            access: roleEnum.IS_ADMIN
+            access: roleEnum.IS_COMMON
         }
     },
     {
