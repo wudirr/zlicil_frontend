@@ -44,7 +44,6 @@ function uploadPicture(url, file = {},id) {
             return Promise.reject(error);
         });
 }
-
 function put(url, data = {}) {
     return myAxios.put(url, data)
         .then(function (response) {
@@ -76,5 +75,5 @@ export default {
     post,
     deleteRequest,
     put,
-    uploadPicture
+    uploadPicture,
 }

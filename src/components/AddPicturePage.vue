@@ -9,24 +9,35 @@
                 <p class="page-subtitle">上传您的精美图片，让艺术在云端绽放</p>
             </div>
         </div>
-
         <div class="content-wrapper">
-            <!-- 上传区域 -->
-            <div class="upload-section">
-                <div class="section-card">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <span class="icon">📸</span>
-                            图片上传
-                        </h3>
-                        <p class="card-desc">支持 JPG、PNG、WEBP 格式，最大 10MB</p>
+            <a-tabs v-model:activeKey="activeKey">
+                <a-tab-pane key="file" tab="根据文件上传图片">
+                    <!-- 上传区域 -->
+                    <div class="upload-section">
+                        <div class="section-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <span class="icon">📸</span>
+                                    图片上传
+                                </h3>
+                                <p class="card-desc">支持 JPG、PNG、WEBP 格式，最大 10MB</p>
+                            </div>
+                            <div class="card-body">
+                                <UploadPicturePage :uploadPictureVO="picture" :onSuccess="onSuccess" />
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <UploadPicturePage :uploadPictureVO="picture" :onSuccess="onSuccess" />
-                    </div>
-                </div>
-            </div>
-
+                </a-tab-pane>
+                <a-tab-pane key="url" tab="根据url上传图片" style="text-align: center;">
+                    <a-input-search v-model:value="url" placeholder="请输入图片url" enter-button="上传" size="large"
+                        @search="upload" @press-enter="upload" :allow-clear="true" style="width: 666px">
+                        <template #clearIcon>
+                            <DeleteOutlined />
+                        </template></a-input-search>
+                        <div style="margin-top: 5px;"></div>
+                    <img v-if="picture.url" :src="picture.url" style="width:100%; height: 100%;max-height: 480px; object-fit: contain;"></img>
+                </a-tab-pane>
+            </a-tabs>
             <!-- 表单区域 -->
             <div class="form-section" v-if="formData.id">
                 <div class="section-card">
@@ -48,24 +59,27 @@
                         <a-form :model="formData" name="pictureForm" autocomplete="off" layout="vertical"
                             @finish="onSubmit" @finishFailed="onFinishFailed">
                             <a-form-item label="名称" name="name" class="form-item-custom">
-                                <a-input v-model:value="formData.name" placeholder="为您的图片起一个独特的名称"
-                                    size="large" class="custom-input" />
+                                <a-input v-model:value="formData.name" placeholder="为您的图片起一个独特的名称" size="large"
+                                    class="custom-input" />
                             </a-form-item>
 
-                            <a-form-item label="简述" name="introduction" class="form-item-custom" :rules="[{ required: true, message: '填写简述' }]">
-                                <a-textarea v-model:value="formData.introduction"
-                                    placeholder="描述这张图片的内容、风格或创作灵感..." size="large"
-                                    :auto-size="{ minRows: 2, maxRows: 4 }" class="custom-textarea" />
+                            <a-form-item label="简述" name="introduction" class="form-item-custom"
+                                :rules="[{ required: true, message: '填写简述' }]">
+                                <a-textarea v-model:value="formData.introduction" placeholder="描述这张图片的内容、风格或创作灵感..."
+                                    size="large" :auto-size="{ minRows: 2, maxRows: 4 }" class="custom-textarea" />
                             </a-form-item>
 
-                            <a-form-item label="分类" name="category" class="form-item-custom" :rules="[{ required: true, message: '标明分类' }]">
+                            <a-form-item label="分类" name="category" class="form-item-custom"
+                                :rules="[{ required: true, message: '标明分类' }]">
                                 <a-auto-complete v-model:value="formData.category" :options="categoryOptions"
-                                    placeholder="选择或输入分类，如：风景、人物、抽象..." :backfill="true" :allowClear="true"
-                                    size="large" class="custom-input" />
+                                    placeholder="选择或输入分类，如：风景、人物、抽象..." :backfill="true" :allowClear="true" size="large"
+                                    class="custom-input" />
                             </a-form-item>
-                            <a-form-item label="标签" name="tags" class="form-item-custom" :rules="[{ required: true, message: '指定标签' }]">
+                            <a-form-item label="标签" name="tags" class="form-item-custom"
+                                :rules="[{ required: true, message: '指定标签' }]">
                                 <a-select mode="tags" v-model:value="formData.tags" placeholder="添加标签，用回车分隔"
-                                    :options="tagOptions" size="large" class="custom-select" :max-tag-count="maxTagCount">
+                                    :options="tagOptions" size="large" class="custom-select"
+                                    :max-tag-count="maxTagCount">
                                 </a-select>
                             </a-form-item>
 
@@ -80,28 +94,16 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- 图片预览 Modal -->
-        <a-modal 
-            v-model:open="previewVisible" 
-            :footer="null" 
-            :width="'90%'"
-            :centered="true"
-            :closable="true"
-            class="image-preview-modal"
-            @cancel="previewVisible = false"
-        >
+        <a-modal v-model:open="previewVisible" :footer="null" :width="'90%'" :centered="true" :closable="true"
+            class="image-preview-modal" @cancel="previewVisible = false">
             <template #title>
                 <span>图片预览</span>
             </template>
             <div class="modal-image-container">
-                <a-image 
-                    v-if="picture?.url"
-                    :src="picture?.url" 
-                    alt="预览图片"
-                    :preview="false"
-                    style="max-width: 100%; max-height: 80vh; object-fit: contain;"
-                />
+                <a-image v-if="picture?.url" :src="picture?.url" alt="预览图片" :preview="false"
+                    style="max-width: 100%; max-height: 80vh; object-fit: contain;" />
             </div>
         </a-modal>
     </div>
@@ -112,7 +114,7 @@ import { onMounted, reactive, ref } from 'vue';
 import UploadPicturePage from './UploadPicturePage.vue';
 import request from '@/common/request';
 import { useRoute, useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
+import { Form, message } from 'ant-design-vue';
 const picture = ref({});
 const name = ref('');
 const categoryOptions = ref([]);
@@ -121,17 +123,19 @@ const route = useRoute();
 const title = ref('上传图片');
 const previewVisible = ref(false);
 const maxTagCount = ref(5);
+const activeKey = ref('file');
+const url = ref('');
 onMounted(async () => {
-    if(route.query.id){
-       const res = await request.get('/api/picture/get/id',{id: route.query.id});
-       if(res.code === 200){
-        picture.value = res.data;
-        formData.value = res.data;
-        console.log(formData.value);
-        title.value = '修改图片'
-       }else{
-        message.error('查询失败')
-       }
+    if (route.query.id) {
+        const res = await request.get('/api/picture/get/id', { id: route.query.id });
+        if (res.code === 200) {
+            picture.value = res.data;
+            formData.value = res.data;
+            console.log(formData.value);
+            title.value = '修改图片'
+        } else {
+            message.error('查询失败')
+        }
     }
     const res = await request.get('/api/picture/get/recommend')
     if (res.code === 200) {
@@ -154,12 +158,27 @@ onMounted(async () => {
 })
 const router = useRouter();
 const onSubmit = async () => {
-    const res = await request.post('/api/picture/edit',formData.value);
-    if(res?.code === 200){
+    const res = await request.post('/api/picture/edit', formData.value);
+    if (res?.code === 200) {
         message.success('提交成功');
         router.replace(`/picture/${picture.value.id}`)
-    }else{
+    } else {
         message.error(`提交失败:${res.message}`)
+    }
+}
+const upload = async () => {
+    const res = await request.post('/api/picture/upload/url', {
+        url: url.value,
+        id: picture.value.id
+    });
+    if (res?.code === 200) {
+        message.success('上传成功');
+        picture.value = res?.data;
+        formData.value.name = res.data.name;
+        formData.value.id = res.data.id;
+        url.value = ''
+    } else {
+        message.error(`上传失败:${res?.message}`);
     }
 }
 const onSuccess = (data) => {
@@ -175,7 +194,7 @@ const formData = ref({
     "tags": []
 })
 const onFinishFailed = errorInfo => {
-  message.error('缺少必填项')
+    message.error('缺少必填项')
 };
 </script>
 
@@ -183,14 +202,12 @@ const onFinishFailed = errorInfo => {
 #addPicturePage {
     height: 100vh;
     background: #fafafa;
-    background-image: 
-        repeating-linear-gradient(
-            45deg,
+    background-image:
+        repeating-linear-gradient(45deg,
             transparent,
             transparent 10px,
             rgba(0, 0, 0, 0.02) 10px,
-            rgba(0, 0, 0, 0.02) 20px
-        );
+            rgba(0, 0, 0, 0.02) 20px);
     padding: 16px;
     position: relative;
     overflow: hidden;
@@ -206,7 +223,7 @@ const onFinishFailed = errorInfo => {
     left: 0;
     right: 0;
     bottom: 0;
-    background: 
+    background:
         radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.01) 0%, transparent 50%),
         radial-gradient(circle at 80% 70%, rgba(0, 0, 0, 0.01) 0%, transparent 50%);
     pointer-events: none;
@@ -243,9 +260,12 @@ const onFinishFailed = errorInfo => {
 }
 
 @keyframes float {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translateY(0px);
     }
+
     50% {
         transform: translateY(-10px);
     }
@@ -348,6 +368,7 @@ const onFinishFailed = errorInfo => {
         opacity: 0;
         transform: translateY(20px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);

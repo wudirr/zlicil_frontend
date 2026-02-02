@@ -99,7 +99,6 @@ const pagination = computed(() => {
     current: searchParams.value.current,
     total: total.value,
     pageSize: searchParams.value.pageSize,
-    'show-size-changer': true,
     onChange: (page, pageSize) => {
       searchParams.value.current = page;
       searchParams.value.pageSize = pageSize;
@@ -143,7 +142,7 @@ const onChange = (activeKey) => {
 const changeLoadData = async (category) => {
   const res = await request.post('/api/picture/get/list/vo', {
     ...searchParams.value,
-    category: category
+    category: category === '默认' ? '' : category
   })
   if (res?.code === 200) {
     data.value = res.data.records;

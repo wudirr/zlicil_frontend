@@ -14,6 +14,7 @@ import NoAuthPage from '@/components/NoAuthPage.vue';
 import AddPicturePage from '@/components/AddPicturePage.vue';
 import ManagerPicturePage from '@/components/ManagerPicturePage.vue';
 import PictureDetailPage from '@/components/PictureDetailPage.vue';
+import BatchAddPicturePage from '@/components/BatchAddPicturePage.vue';
 const routes = [{
         path: '/',
         name: '主页',
@@ -58,6 +59,15 @@ const routes = [{
         icon: UploadOutlined,
         meta: {
             access: roleEnum.IS_COMMON
+        }
+    },
+    {
+        path: '/uploadPicture/batch',
+        name: '批量抓取图片',
+        component: BatchAddPicturePage,
+        is_hidden: true,
+        meta: {
+            access: roleEnum.IS_ADMIN
         }
     },
     {

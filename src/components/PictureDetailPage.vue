@@ -19,9 +19,8 @@
             <a-descriptions-item label="简介">{{ pictureVO.introduction || '暂无简介' }}</a-descriptions-item>
             <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
             <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
-            <a-descriptions-item label="分辨率">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
-            <a-descriptions-item label="宽度">{{ pictureVO.picWidth }}</a-descriptions-item>
-            <a-descriptions-item label="高度">{{ pictureVO.picHeight }}</a-descriptions-item>
+            <a-descriptions-item label="大小">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
+            <a-descriptions-item label="分辨率">{{ pictureVO.picWidth + ' x ' + pictureVO.picHeight }}</a-descriptions-item>
             <a-descriptions-item label="比例">{{ pictureVO.picScale }}</a-descriptions-item>
             <a-descriptions-item label="分类"><a-tag color="pink" :bordered="false">
                 {{ pictureVO.category || '默认' }}

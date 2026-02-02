@@ -33,7 +33,6 @@ const props = defineProps({
         required: true,
     }
 })
-const pictureId = ref('');
 const imageDisplaySize = ref({ width: 0, height: 0 });
 // 动态计算上传组件的样式
 const uploadStyle = computed(() => {
@@ -111,7 +110,7 @@ const uploadPicture = async ({ file }) => {
     try {
         loading.value = true;
         // customRequest 中的 file 就是文件对象
-        const res = await request.uploadPicture('/api/picture/upload', file, pictureId.value);
+        const res = await request.uploadPicture('/api/picture/upload', file, props.uploadPictureVO.id || '');
         if ((res?.code ?? 500) === 200) {
             message.success('上传成功');
             // 如果返回了图片URL，设置到 imageUrl
@@ -119,7 +118,6 @@ const uploadPicture = async ({ file }) => {
                 // 重置尺寸，让新图片重新计算
                 imageDisplaySize.value = { width: 0, height: 0 };
                 props.uploadPictureVO = res.data;
-                pictureId.value = res.data.id;
                 // 通过回调通知父组件
                 props.onSuccess(res.data);
             }
