@@ -221,7 +221,7 @@ const pagination = computed(() => {
         current: searchParams.value.current,
         total: total.value,
         pageSize: searchParams.value.pageSize,
-        'show-size-changer': true,
+        'show-size-changer': false,
         showTotal: (total) => `共${total}条`
     }
 })

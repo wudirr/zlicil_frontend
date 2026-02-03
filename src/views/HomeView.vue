@@ -29,7 +29,7 @@
           <a-card hoverable style="width: 600px" class="responsive-card tag-hover-card">
             <template #cover>
               <div class="image-container">
-                <img alt="加载中" :src="item.url" class="responsive-image" />
+                <img alt="加载中" :src="item.thumbUrl || item.url" class="responsive-image" />
                 <!-- 悬停时显示的标签层 -->
                 <div class="tags-overlay">
                   <div class="tags-content">
@@ -104,6 +104,7 @@ const pagination = computed(() => {
       searchParams.value.pageSize = pageSize;
       loadData();
     },
+    'show-size-changer': false,
     position: "bottom"
   }
 })
@@ -121,9 +122,9 @@ const loadData = async () => {
 onMounted(async () => {
   const res = await request.get('/api/picture/get/recommend');
   if (res?.code === 200) {
-    categoryList.value = res.data.categories;
+    categoryList.value = res.data.categories || [];
     categoryList.value.unshift('默认')
-    tagList.value = res.data.tags;
+    tagList.value = res.data.tags || [];
   } else {
     message.error(`查询分类失败${res.message}`);
   }
