@@ -79,7 +79,7 @@ import { message, Modal } from 'ant-design-vue';
 import { onMounted, ref, createVNode } from 'vue';
 import { formatSize } from '@/common/formatUtil';
 import { useUserLoginStore } from '@/stores/userLogin';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import roleEnum from '@/common/roleEnum';
 import { downloadImage } from '@/common/downloadUtil';
 const props = defineProps({
@@ -93,6 +93,8 @@ const router = useRouter();
 const canEdit = ref();
 const pictureVO = ref({});
 const user = ref({});
+const route = useRoute();
+const spaceId = ref(route.query.spaceId);
 onMounted(async () => {
   const res = await request.get('/api/picture/get/id', { id: props.id });
   if (res?.code === 200) {
@@ -107,7 +109,11 @@ onMounted(async () => {
   }
 })
 const doEdit = () => {
-  router.push('/uploadPicture?id=' + pictureVO.value.id)
+  if(spaceId.value && spaceId.value !== ''){
+    router.push('/uploadPicture?id=' + pictureVO.value.id + '&spaceId=' + spaceId.value)
+  }else{
+    router.push('/uploadPicture?id=' + pictureVO.value.id)
+  }
 }
 const doDelete = () => {
   Modal.confirm({
@@ -124,7 +130,11 @@ const deletePicture = async () => {
   const res = await request.post('/api/picture/delete', { id: props.id });
   if (res?.code === 200) {
     message.success('删除成功');
-    router.push('/')
+    if(spaceId.value && spaceId.value !== ''){
+      router.replace(`/space/${spaceId.value}`)
+    }else{
+      router.replace('/')
+    }
   } else {
     message.error('删除失败')
   }

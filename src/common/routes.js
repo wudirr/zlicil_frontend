@@ -8,18 +8,24 @@ import {
     HomeOutlined,
     UserOutlined,
     UploadOutlined,
-    PictureOutlined
+    PictureOutlined,
+    PartitionOutlined
 } from '@ant-design/icons-vue';
 import NoAuthPage from '@/components/NoAuthPage.vue';
 import AddPicturePage from '@/components/AddPicturePage.vue';
 import ManagerPicturePage from '@/components/ManagerPicturePage.vue';
 import PictureDetailPage from '@/components/PictureDetailPage.vue';
 import BatchAddPicturePage from '@/components/BatchAddPicturePage.vue';
+import ManagerSpacePage from '@/components/ManagerSpacePage.vue';
+import AddSpacePage from '@/components/AddSpacePage.vue';
+import MySpace from '@/components/MySpace.vue';
+import SpacePage from '@/components/SpacePage.vue';
 const routes = [{
         path: '/',
         name: '主页',
         component: HomeView,
         icon: HomeOutlined,
+        is_sider: true,
         meta: {
             access: roleEnum.NO_LOGIN
         }
@@ -38,6 +44,15 @@ const routes = [{
         name: '管理图片',
         component: ManagerPicturePage,
         icon: PictureOutlined,
+        meta: {
+            access: roleEnum.IS_ADMIN
+        }
+    },
+    {
+        path: '/manager/space',
+        name: '管理空间',
+        component: ManagerSpacePage,
+        icon: PartitionOutlined,
         meta: {
             access: roleEnum.IS_ADMIN
         }
@@ -69,6 +84,36 @@ const routes = [{
         meta: {
             access: roleEnum.IS_ADMIN
         }
+    },
+    {
+        path: '/addSpace',
+        name: '创建空间',
+        component: AddSpacePage,
+        is_hidden: true,
+        meta: {
+            access: roleEnum.IS_COMMON
+        }
+    },
+    {
+        path: '/mySpace',
+        name: '我的空间',
+        component: MySpace,
+        icon: UserOutlined,
+        is_hidden: true,
+        is_sider: true,
+        meta: {
+            access: roleEnum.IS_COMMON
+        }
+    },
+    {
+        path: '/space/:id',
+        name: '空间详情',
+        component: SpacePage,
+        is_hidden: true,
+        meta: {
+            access: roleEnum.IS_COMMON
+        },
+        props: true
     },
     {
         path: '/noauth',

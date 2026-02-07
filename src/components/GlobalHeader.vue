@@ -99,8 +99,32 @@ const doClick = ({ key }) => {
 const toPerson = () => {
     message.error('功能待开发')
 }
-const toPicture = () => {
-    message.error('功能待开发')
+const toPicture = async () => {
+    //首先判断当前用户是否登录
+    const user = useUserLoginStore().loginUser;
+    if (user.id === '' || !user.id || user.userRole === roleEnum.NO_LOGIN) {
+        //这个时候跳转到登录页面
+        router.replace('/user/login');
+        return;
+    }
+    //然后判断当前用户是否拥有空间,如果没有跳转到创建空间界面
+    const searchParams = ref({
+        "current": 1,
+        "pageSize": 1,
+        "userId": user.id
+    })
+    const res = await request.post('/api/space/get/list/vo',searchParams.value);
+    if(res?.code === 200){
+        if(res?.data?.records.length <= 0){
+            //这个时候跳转到创建空间页面
+            router.replace('/addSpace');
+        }else{
+            //跳转到空间页面
+            router.replace(`/space/${res?.data?.records[0].id}`)
+        }
+    }else{
+        message.warn('请先创建空间')
+    }
 }
 const login = () => {
     router.push({

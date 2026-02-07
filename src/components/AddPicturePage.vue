@@ -7,6 +7,8 @@
                     {{ title }}
                 </h1>
                 <p class="page-subtitle">上传您的精美图片，让艺术在云端绽放</p>
+                <div style="margin-top: 10px;"></div>
+                <span v-if="spaceId">图片将上传到:{{ spaceName }}</span>
             </div>
         </div>
         <div class="content-wrapper">
@@ -23,7 +25,7 @@
                                 <p class="card-desc">支持 JPG、PNG、WEBP 格式，最大 10MB</p>
                             </div>
                             <div class="card-body">
-                                <UploadPicturePage :uploadPictureVO="picture" :onSuccess="onSuccess" />
+                                <UploadPicturePage :uploadPictureVO="picture" :onSuccess="onSuccess" :space-id="spaceId"/>
                             </div>
                         </div>
                     </div>
@@ -125,6 +127,8 @@ const previewVisible = ref(false);
 const maxTagCount = ref(5);
 const activeKey = ref('file');
 const url = ref('');
+const spaceName = ref('')
+const spaceId = ref(route.query.spaceId);
 onMounted(async () => {
     if (route.query.id) {
         const res = await request.get('/api/picture/get/id', { id: route.query.id });
@@ -135,6 +139,14 @@ onMounted(async () => {
             title.value = '修改图片'
         } else {
             message.error('查询失败')
+        }
+    }
+    if(spaceId.value){
+        const res = await request.get('/api/space/get/id',{id: spaceId.value});
+        if(res?.code === 200){
+            spaceName.value = res.data.name;
+        }else{
+            message.error(`查询空间失败${res.message}`)
         }
     }
     const res = await request.get('/api/picture/get/recommend')
@@ -161,7 +173,11 @@ const onSubmit = async () => {
     const res = await request.post('/api/picture/edit', formData.value);
     if (res?.code === 200) {
         message.success('提交成功');
-        router.replace(`/picture/${picture.value.id}`)
+        if(spaceId.value && spaceId.value !== ''){
+            router.replace(`/space/${spaceId.value}`)
+        }else{
+            router.replace(`/picture/${picture.value.id}`)
+        }
     } else {
         message.error(`提交失败:${res.message}`)
     }
@@ -191,7 +207,8 @@ const formData = ref({
     "id": '',
     "introduction": "",
     "name": "",
-    "tags": []
+    "tags": [],
+    "spaceId": spaceId.value
 })
 const onFinishFailed = errorInfo => {
     message.error('缺少必填项')

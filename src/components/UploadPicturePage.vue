@@ -27,6 +27,11 @@ const props = defineProps({
         default: () => ({}),
         required: true,
     },
+    spaceId: {
+        type: String,
+        default: '',
+        required: true,
+    },
     onSuccess: {
         type: Function,
         default: () => { },
@@ -110,7 +115,7 @@ const uploadPicture = async ({ file }) => {
     try {
         loading.value = true;
         // customRequest 中的 file 就是文件对象
-        const res = await request.uploadPicture('/api/picture/upload', file, props.uploadPictureVO.id || '');
+        const res = await request.uploadPicture('/api/picture/upload', file, props.uploadPictureVO.id || '',props.spaceId);
         if ((res?.code ?? 500) === 200) {
             message.success('上传成功');
             // 如果返回了图片URL，设置到 imageUrl
