@@ -20,7 +20,7 @@
             </div>
         </a-flex>
         <div style="margin-top: 16px;"></div>
-        <PictureListPage :data="data" :loading="loading" />
+        <PictureListPage :data="data" :loading="loading" :isPrivate="true"/>
         <a-pagination v-model:current="searchParams.current" :total="total" v-model:pageSize="searchParams.pageSize"
             :showSizeChanger="false" @change="pageChange" style="text-align: right;" />
     </div>

@@ -4,7 +4,7 @@
       <h1>海量壁纸,免费下载</h1>
     </div>
     <div style="max-width: 720px; margin: 0 auto;">
-      <a-input-search v-model:value="searchParams.category" placeholder="美女、插画、二次元..." enter-button="搜索" size="large"
+      <a-input-search v-model:value="category" placeholder="美女、插画、二次元..." enter-button="搜索" size="large"
         @search="onSearch" @press-enter="onSearch" :allow-clear="true">
         <template #clearIcon>
           <DeleteOutlined />
@@ -50,6 +50,7 @@ const data = ref([
   }
 ]);
 const router = useRouter();
+const category = ref('');
 const categoryList = ref([]);
 const tagList = ref([]);
 const total = ref('');
@@ -68,6 +69,7 @@ const searchParams = reactive({
 const pageChange = (page, pageSize) => {
   searchParams.current = page;
   searchParams.pageSize = pageSize;
+  searchParams.category = activeKey.value === '默认' ? '' : activeKey.value
   loadData();
 }
 const loadData = async () => {
@@ -94,6 +96,8 @@ onMounted(async () => {
 })
 const onSearch = () => {
   searchParams.current = 1;
+  searchParams.category = category.value;
+  activeKey.value = category.value;
   loadData();
 }
 const onChange = (activeKey) => {
@@ -103,6 +107,7 @@ const onChange = (activeKey) => {
   changeLoadData(activeKey);
 }
 const changeLoadData = async (category) => {
+  searchParams.current = 1;
   const res = await request.post('/api/picture/get/list/vo', {
     ...searchParams,
     category: category === '默认' ? '' : category

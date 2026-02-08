@@ -6,7 +6,8 @@
                 <a-card hoverable style="width: 600px" class="responsive-card tag-hover-card">
                     <template #cover>
                         <div class="image-container">
-                            <img alt="加载中" :src="item.thumbUrl || item.url" class="responsive-image" />
+                            <img alt="加载中" :src="item.thumbUrl || item.url" class="responsive-image" v-if="!props.isPrivate"/>
+                            <img alt="加载中" :src="item.url" class="responsive-image" v-else/>
                             <!-- 悬停时显示的标签层 -->
                             <div class="tags-overlay">
                                 <div class="tags-content">
@@ -48,6 +49,11 @@ const props = defineProps({
         type: Boolean,
         default: true,
         required: true,
+    },
+    isPrivate: {
+        type: Boolean,
+        default: false,
+        required: false
     }
 })
 
