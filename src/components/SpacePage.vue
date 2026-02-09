@@ -9,7 +9,6 @@
                         <a-progress type="circle" :percent="(space.totalSize * 100.0 / space.maxSize).toFixed(1)"
                         :size="40" />
                     </a-tooltip>
-                    
                 </a-space>
             </div>
             <div>
@@ -19,6 +18,7 @@
                 </a-space>
             </div>
         </a-flex>
+        <SearchComponents :searchParams="searchParams" :doSearch="doSearch"/>
         <div style="margin-top: 16px;"></div>
         <PictureListPage :data="data" :loading="loading" :isPrivate="true"/>
         <a-pagination v-model:current="searchParams.current" :total="total" v-model:pageSize="searchParams.pageSize"
@@ -32,6 +32,7 @@ import { message } from 'ant-design-vue';
 import { onMounted, ref, reactive } from 'vue';
 import PictureListPage from './PictureListPage.vue';
 import { formatSize } from '@/common/formatUtil';
+import SearchComponents from './SearchComponents.vue';
 const props = defineProps({
     id: {
         type: String,
@@ -61,6 +62,14 @@ const searchParams = reactive({
 const pageChange = (page, pageSize) => {
     searchParams.current = page;
     searchParams.pageSize = pageSize;
+    loadData();
+}
+const doSearch = (params) => {
+    searchParams.value = {
+        ...searchParams.value,
+        ...params,
+        current: 1
+    }
     loadData();
 }
 const loadData = async () => {
