@@ -32,7 +32,7 @@
                         </div>
                     </template>
                     <template #actions v-if="props.isPrivate">
-                        <a-space @click="doEdit(item.id)">
+                        <a-space @click="doShare(item.id)">
                             <ShareAltOutlined />分享
                         </a-space>
                         <a-space @click="doSearch(item.id)">
@@ -48,6 +48,7 @@
                 </a-card>
             </a-list-item>
         </template>
+        <ShareModal :picture-url="currentUrl" ref="shareModalRef"/>
     </a-list>
 </template>
 
@@ -63,6 +64,8 @@ import {
 } from '@ant-design/icons-vue';
 import { message, Modal } from 'ant-design-vue';
 import request from '@/common/request';
+import ShareModal from './ShareModal.vue';
+const shareModalRef = ref();
 const props = defineProps({
     data: {
         type: Array,
@@ -83,6 +86,11 @@ const props = defineProps({
         type: Function,
         default: () => { },
         required: false
+    },
+    spaceId: {
+        type: String,
+        default: '',
+        required: false
     }
 })
 const pictureList = ref([]);
@@ -90,16 +98,13 @@ watch(() => props.data, () => {
     pictureList.value = props.data;
 })
 const deletedId = ref('');
-const spaceId = ref();
-watch(() => props.data,() => {
-    spaceId.value = props.data[0].spaceId
-})
+const currentUrl = ref('');
 const doSearch = (id) => {
-
+    router.push(`/get/similar?id=${id}`)
 }
 const doEdit = (id) => {
-    if (spaceId.value && spaceId.value !== '') {
-        router.push('/uploadPicture?id=' + id + '&spaceId=' + spaceId.value)
+    if (props.spaceId && props.spaceId !== '') {
+        router.push('/uploadPicture?id=' + id + '&spaceId=' + props.spaceId)
     } else {
         router.push('/uploadPicture?id=' + id)
     }
@@ -116,6 +121,12 @@ const doDelete = (id) => {
         onOk: deletePicture,
     });
 }
+const doShare = (id) => {
+    currentUrl.value = `${window.location.protocol}//${window.location.host}/picture/${id}`
+    if(shareModalRef.value){
+        shareModalRef.value.openModal();
+    }
+}
 const deletePicture = async () => {
     const res = await request.post('/api/picture/delete', { id: deletedId.value });
     if (res?.code === 200) {
@@ -124,8 +135,8 @@ const deletePicture = async () => {
             props.loadData();
         } else {
             //刷新页面
-            if (pictureList.value[0].spaceId && pictureList.value[0].spaceId !== '') {
-                router.replace(`/space/${pictureList.value[0].spaceId}`)
+            if (props.spaceId && props.spaceId !== '') {
+                router.replace(`/space/${props.spaceId}`)
             } else {
                 router.replace('/')
             }
@@ -135,9 +146,9 @@ const deletePicture = async () => {
     }
 }
 const router = useRouter();
-const goToDetail = (id, spaceId) => {
+const goToDetail = (id,spaceId) => {
     if (spaceId && spaceId !== '') {
-        router.push(`/picture/${id}?spaceId=${spaceId}`)
+        router.push(`/picture/${id}?props.spaceId=${spaceId}`)
     } else {
         router.push(`/picture/${id}`)
     }

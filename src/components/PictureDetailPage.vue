@@ -20,7 +20,8 @@
             <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
             <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
             <a-descriptions-item label="大小">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
-            <a-descriptions-item label="分辨率">{{ pictureVO.picWidth + ' x ' + pictureVO.picHeight }}</a-descriptions-item>
+            <a-descriptions-item label="分辨率">{{ pictureVO.picWidth + ' x ' + pictureVO.picHeight
+            }}</a-descriptions-item>
             <a-descriptions-item label="比例">{{ pictureVO.picScale }}</a-descriptions-item>
             <a-descriptions-item label="分类"><a-tag color="pink" :bordered="false">
                 {{ pictureVO.category || '默认' }}
@@ -30,20 +31,34 @@
                 {{ tag }}
               </a-tag>
             </a-descriptions-item>
+            <a-descriptions-item label="主色调" v-if="pictureVO.picColor">
+              <div :style="{
+                backgroundColor: pictureVO.picColor,
+                width: '20px',
+                height: '20px',
+                marginTop: '1px',
+              }"></div>
+            </a-descriptions-item>
           </a-descriptions>
           <a-space>
             <a-button type="link" size="large" :ghost="true" @click="download">
-                <template #icon>
-                  <CloudDownloadOutlined />
-                </template>
-                下载
-              </a-button>
-              <a-button type="link" size="large" :ghost="true" href="https://github.com/wudirr" target="_blank">
-                <template #icon>
-                  <GithubOutlined />
-                </template>
-                赞助
-              </a-button>
+              <template #icon>
+                <CloudDownloadOutlined />
+              </template>
+              下载
+            </a-button>
+            <a-button type="link" size="large" :ghost="true" href="https://github.com/wudirr" target="_blank">
+              <template #icon>
+                <GithubOutlined />
+              </template>
+              赞助
+            </a-button>
+            <a-button type="link" size="large" :ghost="true" @click="doShare">
+              <template #icon>
+                <ShareAltOutlined />
+              </template>
+              分享
+            </a-button>
           </a-space>
           <div style="margin-top: 28px;"></div>
           <a-space wrap>
@@ -63,6 +78,7 @@
         </a-card>
       </a-col>
     </a-row>
+    <ShareModal :picture-url="currentUrl" ref="shareModalRef" />
   </div>
 </template>
 
@@ -73,7 +89,8 @@ import {
   EditOutlined,
   ExclamationCircleOutlined,
   CloudDownloadOutlined,
-  GithubOutlined
+  GithubOutlined,
+  ShareAltOutlined
 } from '@ant-design/icons-vue';
 import { message, Modal } from 'ant-design-vue';
 import { onMounted, ref, createVNode } from 'vue';
@@ -82,6 +99,7 @@ import { useUserLoginStore } from '@/stores/userLogin';
 import { useRoute, useRouter } from 'vue-router';
 import roleEnum from '@/common/roleEnum';
 import { downloadImage } from '@/common/downloadUtil';
+import ShareModal from './ShareModal.vue';
 const props = defineProps({
   id: {
     type: String,
@@ -89,6 +107,8 @@ const props = defineProps({
     default: ''
   }
 })
+const shareModalRef = ref();
+const currentUrl = ref('')
 const router = useRouter();
 const canEdit = ref();
 const pictureVO = ref({});
@@ -109,10 +129,16 @@ onMounted(async () => {
   }
 })
 const doEdit = () => {
-  if(spaceId.value && spaceId.value !== ''){
+  if (spaceId.value && spaceId.value !== '') {
     router.push('/uploadPicture?id=' + pictureVO.value.id + '&spaceId=' + spaceId.value)
-  }else{
+  } else {
     router.push('/uploadPicture?id=' + pictureVO.value.id)
+  }
+}
+const doShare = () => {
+  currentUrl.value = `${window.location.protocol}//${window.location.host}/picture/${props.id}`
+  if (shareModalRef.value) {
+    shareModalRef.value.openModal();
   }
 }
 const doDelete = () => {
@@ -130,9 +156,9 @@ const deletePicture = async () => {
   const res = await request.post('/api/picture/delete', { id: props.id });
   if (res?.code === 200) {
     message.success('删除成功');
-    if(spaceId.value && spaceId.value !== ''){
+    if (spaceId.value && spaceId.value !== '') {
       router.replace(`/space/${spaceId.value}`)
-    }else{
+    } else {
       router.replace('/')
     }
   } else {
@@ -140,7 +166,7 @@ const deletePicture = async () => {
   }
 }
 const download = () => {
-  downloadImage(pictureVO.value.url,pictureVO.value.name);
+  downloadImage(pictureVO.value.url, pictureVO.value.name);
 }
 </script>
 

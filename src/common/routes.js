@@ -9,7 +9,8 @@ import {
     UserOutlined,
     UploadOutlined,
     PictureOutlined,
-    PartitionOutlined
+    PartitionOutlined,
+    SearchOutlined,
 } from '@ant-design/icons-vue';
 import NoAuthPage from '@/components/NoAuthPage.vue';
 import AddPicturePage from '@/components/AddPicturePage.vue';
@@ -20,6 +21,8 @@ import ManagerSpacePage from '@/components/ManagerSpacePage.vue';
 import AddSpacePage from '@/components/AddSpacePage.vue';
 import MySpace from '@/components/MySpace.vue';
 import SpacePage from '@/components/SpacePage.vue';
+import GetSimilarPicturePage from '@/components/GetSimilarPicturePage.vue';
+import GetSimilarPictureByUrl from '@/components/GetSimilarPictureByUrl.vue';
 const routes = [{
         path: '/',
         name: '主页',
@@ -86,10 +89,29 @@ const routes = [{
         }
     },
     {
+        path: '/get/similar',
+        name: '获取相似图片',
+        component: GetSimilarPicturePage,
+        is_hidden: true,
+        meta: {
+            access: roleEnum.IS_COMMON
+        }
+    },
+    {
         path: '/addSpace',
         name: '创建空间',
         component: AddSpacePage,
         is_hidden: true,
+        meta: {
+            access: roleEnum.IS_COMMON
+        }
+    },
+    {
+        path: '/get/similar/url',
+        name: '以图搜图',
+        is_sider: true,
+        icon: SearchOutlined,
+        component: GetSimilarPictureByUrl,
         meta: {
             access: roleEnum.IS_COMMON
         }
@@ -105,6 +127,7 @@ const routes = [{
             access: roleEnum.IS_COMMON
         }
     },
+    
     {
         path: '/space/:id',
         name: '空间详情',

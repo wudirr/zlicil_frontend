@@ -204,12 +204,7 @@ const onSuccess = (data) => {
     formData.value.id = data.id;
 }
 const formData = ref({
-    "category": "",
-    "id": '',
-    "introduction": "",
-    "name": "",
-    "tags": [],
-    "spaceId": spaceId.value
+    
 })
 const onFinishFailed = errorInfo => {
     message.error('缺少必填项')
