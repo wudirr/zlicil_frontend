@@ -5,9 +5,10 @@
                 <a-space>
                     <h2>{{ space.name }}(私人空间)</h2>
                     <a-tooltip>
-                        <template #title>容量:{{ space.totalCount + '/' + space.maxTotal}} 占用:{{formatSize(space.totalSize)+ '/' + formatSize(space.maxSize)}}</template>
+                        <template #title>容量:{{ space.totalCount + '/' + space.maxTotal }}
+                            占用:{{ formatSize(space.totalSize) + '/' + formatSize(space.maxSize) }}</template>
                         <a-progress type="circle" :percent="(space.totalSize * 100.0 / space.maxSize).toFixed(1)"
-                        :size="40" />
+                            :size="40" />
                     </a-tooltip>
                 </a-space>
             </div>
@@ -18,12 +19,13 @@
                 </a-space>
             </div>
         </a-flex>
-        <SearchComponents :searchParams="searchParams" :doSearch="doSearch"/>
-        <div style="margin-top: 16px;"></div>
-        <PictureListPage :data="data" :loading="loading" :isPrivate="true"/>
-        <a-pagination v-model:current="searchParams.current" :total="total" v-model:pageSize="searchParams.pageSize"
-            :showSizeChanger="false" @change="pageChange" style="text-align: right;" />
-    </div>
+        <SearchComponents :searchParams="searchParams" :doSearch="doSearch" />
+                    <div style="margin-top: 16px;"></div>
+                    <PictureListPage :data="data" :loading="loading" :isPrivate="true" :loadData="loadData" />
+                    <a-pagination v-model:current="searchParams.current" :total="total"
+                        v-model:pageSize="searchParams.pageSize" :showSizeChanger="false" @change="pageChange"
+                        style="text-align: right;" />
+            </div>
 </template>
 
 <script setup>

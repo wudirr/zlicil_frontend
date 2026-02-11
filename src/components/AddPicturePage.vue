@@ -112,7 +112,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import UploadPicturePage from './UploadPicturePage.vue';
 import request from '@/common/request';
 import { useRoute, useRouter } from 'vue-router';
@@ -129,9 +129,10 @@ const activeKey = ref('file');
 const url = ref('');
 const spaceName = ref('')
 const spaceId = ref(route.query.spaceId);
+const pictureId = ref(route.query.id)
 onMounted(async () => {
-    if (route.query.id) {
-        const res = await request.get('/api/picture/get/id', { id: route.query.id });
+    if (pictureId.value) {
+        const res = await request.get('/api/picture/get/id', { id: pictureId.value });
         if (res.code === 200) {
             picture.value = res.data;
             formData.value = res.data;

@@ -1,13 +1,14 @@
 <template>
-    <a-list :grid="{ gutter: 16, xs: 2, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4, xxxl: 3 }" :data-source="data"
+    <a-list :grid="{ gutter: 16, xs: 2, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4, xxxl: 3 }" :data-source="pictureList"
         :loading="loading">
         <template #renderItem="{ item }">
             <a-list-item>
                 <a-card hoverable style="width: 600px" class="responsive-card tag-hover-card">
                     <template #cover>
                         <div class="image-container">
-                            <img alt="加载中" :src="item.thumbUrl || item.url" class="responsive-image" v-if="!props.isPrivate"/>
-                            <img alt="加载中" :src="item.url" class="responsive-image" v-else/>
+                            <img alt="加载中" :src="item.thumbUrl || item.url" class="responsive-image"
+                                v-if="!props.isPrivate" />
+                            <img alt="加载中" :src="item.url" class="responsive-image" v-else />
                             <!-- 悬停时显示的标签层 -->
                             <div class="tags-overlay">
                                 <div class="tags-content">
@@ -21,7 +22,7 @@
                                     </div>
                                     <!-- 自定义前往按钮 -->
                                     <div class="go-btn-container">
-                                        <button class="custom-go-btn" @click.stop="goToDetail(item.id,item.spaceId)">
+                                        <button class="custom-go-btn" @click.stop="goToDetail(item.id, item.spaceId)">
                                             <span class="btn-text">前往</span>
                                             <span class="btn-arrow">→</span>
                                         </button>
@@ -30,6 +31,20 @@
                             </div>
                         </div>
                     </template>
+                    <template #actions v-if="props.isPrivate">
+                        <a-space @click="doEdit(item.id)">
+                            <ShareAltOutlined />分享
+                        </a-space>
+                        <a-space @click="doSearch(item.id)">
+                            <search-outlined key="setting" />搜索
+                        </a-space>
+                        <a-space @click="doEdit(item.id)">
+                            <edit-outlined key="edit" />编辑
+                        </a-space>
+                        <a-space @click="doDelete(item.id)">
+                            <delete-outlined key="delete" />删除
+                        </a-space>
+                    </template>
                 </a-card>
             </a-list-item>
         </template>
@@ -37,8 +52,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, createVNode, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import {
+    SearchOutlined,
+    EditOutlined,
+    ShareAltOutlined,
+    DeleteOutlined,
+    ExclamationCircleOutlined,
+} from '@ant-design/icons-vue';
+import { message, Modal } from 'ant-design-vue';
+import request from '@/common/request';
 const props = defineProps({
     data: {
         type: Array,
@@ -54,14 +78,67 @@ const props = defineProps({
         type: Boolean,
         default: false,
         required: false
+    },
+    loadData: {
+        type: Function,
+        default: () => { },
+        required: false
     }
 })
+const pictureList = ref([]);
+watch(() => props.data, () => {
+    pictureList.value = props.data;
+})
+const deletedId = ref('');
+const spaceId = ref();
+watch(() => props.data,() => {
+    spaceId.value = props.data[0].spaceId
+})
+const doSearch = (id) => {
 
+}
+const doEdit = (id) => {
+    if (spaceId.value && spaceId.value !== '') {
+        router.push('/uploadPicture?id=' + id + '&spaceId=' + spaceId.value)
+    } else {
+        router.push('/uploadPicture?id=' + id)
+    }
+}
+const doDelete = (id) => {
+    deletedId.value = id;
+    Modal.confirm({
+        title: '警告',
+        icon: createVNode(ExclamationCircleOutlined),
+        content: '您确认要删除这张图片',
+        okText: '确认',
+        cancelText: '取消',
+        centered: true,
+        onOk: deletePicture,
+    });
+}
+const deletePicture = async () => {
+    const res = await request.post('/api/picture/delete', { id: deletedId.value });
+    if (res?.code === 200) {
+        message.success('删除成功');
+        if (pictureList.value.length > 1) {
+            props.loadData();
+        } else {
+            //刷新页面
+            if (pictureList.value[0].spaceId && pictureList.value[0].spaceId !== '') {
+                router.replace(`/space/${pictureList.value[0].spaceId}`)
+            } else {
+                router.replace('/')
+            }
+        }
+    } else {
+        message.error('删除失败')
+    }
+}
 const router = useRouter();
-const goToDetail = (id,spaceId) => {
-    if(spaceId && spaceId !== ''){
+const goToDetail = (id, spaceId) => {
+    if (spaceId && spaceId !== '') {
         router.push(`/picture/${id}?spaceId=${spaceId}`)
-    }else{
+    } else {
         router.push(`/picture/${id}`)
     }
 }
@@ -96,7 +173,7 @@ const goToDetail = (id,spaceId) => {
 }
 
 /* 为卡片容器添加悬停动画效果 */
- .ant-card {
+.ant-card {
     width: 100%;
     height: 100%;
     transform: translateY(5px);
@@ -107,18 +184,18 @@ const goToDetail = (id,spaceId) => {
 }
 
 /* 鼠标悬停时的状态 */
- .ant-card:hover {
+.ant-card:hover {
     transform: translateY(0);
     box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
 }
 
 /* 悬停时图片可以略微放大 */
- .ant-card:hover .responsive-image {
+.ant-card:hover .responsive-image {
     transform: scale(1.03);
 }
 
 /* 确保列表网格自适应 */
- .ant-list-grid .ant-col {
+.ant-list-grid .ant-col {
     display: flex;
 }
 

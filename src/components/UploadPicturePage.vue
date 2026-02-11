@@ -4,7 +4,7 @@
             :show-upload-list="false" :customRequest="uploadPicture" :before-upload="beforeUpload" :style="uploadStyle">
             <img v-if="props.uploadPictureVO?.url" :src="props.uploadPictureVO?.url" alt="avatar"
                 @load="handleImageLoad"
-                style="width: 100%; height: 100%; max-height: 480px; object-fit:contain; display: block;" />
+                style="width: 100%; height: 100%; max-height: 480px; object-fit:cover; display: block;" />
             <div v-else>
                 <loading-outlined v-if="loading"></loading-outlined>
                 <plus-outlined v-else></plus-outlined>
@@ -107,7 +107,7 @@ const beforeUpload = file => {
     }
     const isLt2M = file.size / 1024 / 1024 < 10;
     if (!isLt2M) {
-        message.error('Image must smaller than 10MB!');
+        message.error('图片大小不能超过10MB!');
     }
     return isJpgOrPng && isLt2M;
 };

@@ -29,6 +29,10 @@
                         <a-input-number v-model:value="searchParams.picHeight" placeholder="请输入高度"
                             style="max-width: 240px" @press-enter="doSearch" :min="1" />
                     </a-form-item>
+                    <a-form-item label="编辑时间" name="editTime">
+                        <a-range-picker :presets="rangePresets" @change="onRangeChange" :locale="locale"
+                            v-model:value="editTimeRange" />
+                    </a-form-item>
                     <a-form-item>
                         <a-button type="primary" @click="doSearch(searchParams)">搜索</a-button>
                     </a-form-item>
@@ -41,6 +45,8 @@
 <script setup>
 import request from '@/common/request';
 import { onMounted, ref } from 'vue';
+import dayjs from 'dayjs';
+import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
 const props = defineProps({
     searchParams: {
         type: Object,
@@ -53,6 +59,7 @@ const props = defineProps({
         default: () => { }
     }
 })
+const editTimeRange = ref([]);
 const categoryOptions = ref([]);
 const tagOptions = ref([]);
 const getRecommendCategoryAndTag = async () => {
@@ -76,9 +83,37 @@ const getRecommendCategoryAndTag = async () => {
         message.error('获取分类数据失败');
     }
 }
-onMounted(() => {
-    getRecommendCategoryAndTag();
-})
+const onRangeChange = () => {
+    //将日期赋值给searchParams
+    if (!editTimeRange.value || editTimeRange.value.length < 2) {
+        props.searchParams.startEditTime = undefined;
+        props.searchParams.endEditTime = undefined;
+        return;
+    }
+    props.searchParams.startEditTime = editTimeRange.value[0]?.startOf('day').format('YYYY-MM-DD HH:mm:ss');
+    props.searchParams.endEditTime = editTimeRange.value[1]?.endOf('day').format('YYYY-MM-DD HH:mm:ss');
+}
+    const rangePresets = ref([
+        {
+            label: '前一周',
+            value: [dayjs().add(-7, 'd'), dayjs()],
+        },
+        {
+            label: '前两周',
+            value: [dayjs().add(-14, 'd'), dayjs()],
+        },
+        {
+            label: '前一个月',
+            value: [dayjs().add(-30, 'd'), dayjs()],
+        },
+        {
+            label: '前三个月',
+            value: [dayjs().add(-90, 'd'), dayjs()],
+        },
+    ]);
+    onMounted(() => {
+        getRecommendCategoryAndTag();
+    })
 </script>
 
 <style scoped></style>

@@ -23,9 +23,9 @@
     </a-space>
     <div style="margin-bottom: 32px;"></div>
     <!-- 组件写法-加载图片列表 -->
-    <PictureListPage :data="data" :loading="loading"/>
+    <PictureListPage :data="data" :loading="loading" />
     <a-pagination v-model:current="searchParams.current" :total="total" v-model:pageSize="searchParams.pageSize"
-      :showSizeChanger="false" @change="pageChange" style="text-align: right;"/>
+      :showSizeChanger="false" @change="pageChange" style="text-align: right;" />
   </div>
 </template>
 <script setup>
