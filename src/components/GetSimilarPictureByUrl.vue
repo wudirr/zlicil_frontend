@@ -66,6 +66,7 @@ const pictureUrl = ref();
 const similarPictureList = ref([]);
 const loading = ref(true)
 const getSimilar = async () => {
+    loading.value = true
     if(!url.value || (!url.value.includes('http') && !url.value.includes('https'))){
         message.error('请填写正确的url')
         return;

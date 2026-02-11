@@ -4,6 +4,15 @@
             <div>
                 <a-space>
                     <h2>{{ space.name }}(私人空间)</h2>
+                    <a-tag color="green" v-if="space.level === SPACE_LEVEL_ENUM.COMMON">
+                            {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
+                        </a-tag>
+                        <a-tag color="orange" v-if="space.level === SPACE_LEVEL_ENUM.PROCESSIONAL">
+                            {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
+                        </a-tag>
+                        <a-tag color="cyan" v-if="space.level === SPACE_LEVEL_ENUM.FLAGSHIP">
+                            {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
+                        </a-tag>
                     <a-tooltip>
                         <template #title>容量:{{ space.totalCount + '/' + space.maxTotal }}
                             占用:{{ formatSize(space.totalSize) + '/' + formatSize(space.maxSize) }}</template>
@@ -44,6 +53,7 @@ import SearchComponents from './SearchComponents.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ColorPicker } from 'vue3-colorpicker';
 import BatchEditModal from './BatchEditModal.vue';
+import { SPACE_LEVEL_MAP ,SPACE_LEVEL_ENUM} from '@/common/spaceLevel';
 const props = defineProps({
     id: {
         type: String,
