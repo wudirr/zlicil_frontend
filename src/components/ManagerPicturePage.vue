@@ -1,16 +1,16 @@
 <template>
-    <div id="managerUser" style="max-width: 1440px; margin: 0 auto;">
+    <div id="managerUser" style="max-width: 1920px; margin: 0 auto;">
         <div>
-            <a-flex justify="space-between">
+            <a-flex justify="space-between" :wrap="true">
                 <h2>图片管理</h2>
-                <a-space>
+                <a-space :wrap="true">
                     <a-button type="primary" href="/uploadPicture" target="_blank">+ 创建图片</a-button>
                     <a-button type="primary" ghost href="/uploadPicture/batch" target="_blank">批量获取图片</a-button>
                 </a-space>
             </a-flex>
         </div>
-        <div class="search_form" style="margin-top: 20px;">
-            <a-space>
+        <div class="search_form" style="margin-top: 20px; margin-bottom: 20px;">
+            <a-space :wrap="true">
                 <a-input v-model:value="searchParams.id" placeholder="请输入id" style="max-width: 240px"
                     @press-enter="doSearch" />
                 <span></span>
@@ -24,12 +24,12 @@
                 <a-button type="primary" @click="doSearch">搜索</a-button>
             </a-space>
         </div>
-        <div style="margin-bottom: 16px;"></div>
-        <a-table :columns="columns" :data-source="data" :pagination @change="doChange">
+        <div style="margin-bottom: 16px;" class="table-container">
+        <a-table :columns="columns" :data-source="data" :pagination @change="doChange" :scroll="{ x: 1500 }">
             <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'name'">
                     <a-tooltip placement="leftTop">
-                        <template #title>{{ record.name }}</template>
+                        <template #title>{{ record.name }}</template>   
                         {{ record.name }}
                     </a-tooltip>
                 </template>
@@ -118,6 +118,7 @@
                 </template>
             </template>
         </a-table>
+        </div>
     </div>
 
 </template>
@@ -302,3 +303,7 @@ const doSearch = () => {
     loadData();
 }
 </script>
+
+<style scoped>
+
+</style>
