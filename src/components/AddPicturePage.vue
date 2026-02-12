@@ -1,5 +1,6 @@
 <template>
     <div id="addPicturePage">
+        <ImageCropper :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="cropperModalRef"/>
         <div class="page-header">
             <div class="header-content">
                 <h1 class="page-title">
@@ -51,6 +52,7 @@
                             </h3>
                             <p class="card-desc">完善图片信息，便于管理和检索</p>
                         </div>
+                        <a-button type="primary" ghost @click="cropper">裁剪图片</a-button>
                         <!-- 预览提示按钮 -->
                         <div v-if="picture?.url" class="preview-tip" @click="previewVisible = true">
                             <span class="preview-icon">🔍</span>
@@ -86,7 +88,7 @@
                             </a-form-item>
 
                             <a-form-item class="submit-item">
-                                <a-button type="primary" html-type="submit" size="large" block class="submit-btn">
+                                <a-button type="primary" html-type="submit" size="large" block class="submit-btn">s
                                     <span class="btn-icon">✨</span>
                                     保存并提交
                                 </a-button>
@@ -117,6 +119,7 @@ import UploadPicturePage from './UploadPicturePage.vue';
 import request from '@/common/request';
 import { useRoute, useRouter } from 'vue-router';
 import { Form, message } from 'ant-design-vue';
+import ImageCropper from './ImageCropper.vue';
 const picture = ref({});
 const name = ref('');
 const categoryOptions = ref([]);
@@ -169,6 +172,7 @@ onMounted(async () => {
         message.error('获取分类数据失败');
     }
 })
+const cropperModalRef = ref();
 const router = useRouter();
 const onSubmit = async () => {
     const res = await request.post('/api/picture/edit', formData.value);
@@ -209,6 +213,13 @@ const formData = ref({
 const onFinishFailed = errorInfo => {
     message.error('缺少必填项')
 };
+const callback = (newPicture) => {
+    picture.value = newPicture;
+}
+//裁剪事件
+const cropper = () => {
+    cropperModalRef.value?.openModal();
+}
 </script>
 
 <style scoped>

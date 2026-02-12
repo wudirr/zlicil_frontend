@@ -19,105 +19,106 @@
                 <span></span>
                 <a-input v-model:value="searchParams.searchText" placeholder="请输入关键词" style="max-width: 240px"
                     @press-enter="doSearch" />
-                    <a-select v-model:value="searchParams.reviewStatus" :options="PIC_REVIEW_STATUS_OPTIONS"
-                        placeholder="请输入审核状态" style="min-width: 180px" allow-clear/>
+                <a-select v-model:value="searchParams.reviewStatus" :options="PIC_REVIEW_STATUS_OPTIONS"
+                    placeholder="请输入审核状态" style="min-width: 180px" allow-clear />
                 <a-button type="primary" @click="doSearch">搜索</a-button>
             </a-space>
         </div>
         <div style="margin-bottom: 16px;" class="table-container">
-        <a-table :columns="columns" :data-source="data" :pagination @change="doChange" :scroll="{ x: 1500 }">
-            <template #bodyCell="{ column, record }">
-                <template v-if="column.key === 'name'">
-                    <a-tooltip placement="leftTop">
-                        <template #title>{{ record.name }}</template>   
-                        {{ record.name }}
-                    </a-tooltip>
+            <a-table :columns="columns" :data-source="data" :pagination="pagination" @change="doChange"
+                :scroll="{ x: 1500 }">
+                <template #bodyCell="{ column, record }">
+                    <template v-if="column.key === 'name'">
+                        <a-tooltip placement="leftTop">
+                            <template #title>{{ record.name }}</template>
+                            {{ record.name }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'introduction'">
+                        <a-tooltip>
+                            <template #title>{{ record.introduction || '暂无描述' }}</template>
+                            {{ record.introduction || '暂无描述' }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'id'">
+                        <a-tooltip>
+                            <template #title>{{ record.id }}</template>
+                            {{ record.id }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'userId'">
+                        <a-tooltip>
+                            <template #title>{{ record.user.id }}</template>
+                            {{ record.user.id }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'url'">
+                        <a-image :src="record.url" style="width: 64px;">
+                        </a-image>
+                    </template>
+                    <template v-else-if="column.key === 'category'">
+                        <a-space>
+                            <a-tag color="blue">
+                                {{ record.category || '默认' }}
+                            </a-tag>
+                        </a-space>
+                    </template>
+                    <template v-else-if="column.key === 'tags'">
+                        <a-space :wrap="true">
+                            <a-tag color="green" v-for="tag in (record.tags || ['默认'])">
+                                {{ tag }}
+                            </a-tag>
+                        </a-space>
+                    </template>
+                    <template v-else-if="column.key === 'message'">
+                        <div>分辨率: {{ record.picWidth + ' x ' + record.picHeight }}</div>
+                        <div>大小: {{ formatSize(record.picSize) }}</div>
+                        <div>格式: {{ record.picFormat }}</div>
+                    </template>
+                    <template v-else-if="column.key === 'reviewMessage'">
+                        状态: <a-tag v-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[1]"
+                            color="green">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
+                        <a-tag v-else-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[0]"
+                            color="yellow">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
+                        <a-tag v-else-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[2]"
+                            color="red">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
+                        <div style="margin-top: 5px;"></div>
+                        <div>描述: {{ record.reviewMessage }}</div>
+                        <span>审核人id: {{ record.reviewerId }}</span>
+                    </template>
+                    <template v-else-if="column.key === 'editTime'">
+                        <a-tooltip>
+                            <template #title>{{ record.editTime }}</template>
+                            {{ record.editTime }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'createTime'">
+                        <a-tooltip>
+                            <template #title>{{ record.createTime }}</template>
+                            {{ record.createTime }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'reviewTime'">
+                        <a-tooltip>
+                            <template #title>{{ record.reviewTime }}</template>
+                            {{ record.reviewTime }}
+                        </a-tooltip>
+                    </template>
+                    <template v-else-if="column.key === 'action'">
+                        <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.PASS)"
+                            v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS">
+                            通过
+                        </a-button>
+                        <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.REJECT)"
+                            v-else-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT">
+                            拒绝
+                        </a-button>
+                        <a-button type="primary" danger ghost @click="doDelete(record.id)">
+                            删除
+                        </a-button>
+                    </template>
                 </template>
-                <template v-else-if="column.key === 'introduction'">
-                    <a-tooltip>
-                        <template #title>{{ record.introduction || '暂无描述' }}</template>
-                        {{ record.introduction || '暂无描述' }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'id'">
-                    <a-tooltip>
-                        <template #title>{{ record.id }}</template>
-                        {{ record.id }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'userId'">
-                    <a-tooltip>
-                        <template #title>{{ record.user.id }}</template>
-                        {{ record.user.id }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'url'">
-                    <a-image :src="record.url" style="width: 64px;">
-                    </a-image>
-                </template>
-                <template v-else-if="column.key === 'category'">
-                    <a-space>
-                        <a-tag color="blue">
-                            {{ record.category || '默认' }}
-                        </a-tag>
-                    </a-space>
-                </template>
-                <template v-else-if="column.key === 'tags'">
-                    <a-space :wrap="true">
-                        <a-tag color="green" v-for="tag in (record.tags || ['默认'])">
-                            {{ tag }}
-                        </a-tag>
-                    </a-space>
-                </template>
-                <template v-else-if="column.key === 'message'">
-                    <div>分辨率: {{ record.picWidth + ' x ' + record.picHeight }}</div>
-                    <div>大小: {{ formatSize(record.picSize) }}</div>
-                    <div>格式: {{ record.picFormat }}</div>
-                </template>
-                <template v-else-if="column.key === 'reviewMessage'">
-                    状态: <a-tag v-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[1]"
-                        color="green">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
-                    <a-tag v-else-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[0]"
-                        color="yellow">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
-                    <a-tag v-else-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[2]"
-                        color="red">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
-                    <div style="margin-top: 5px;"></div>
-                    <div>描述: {{ record.reviewMessage }}</div>
-                    <span>审核人id: {{ record.reviewerId }}</span>
-                </template>
-                <template v-else-if="column.key === 'editTime'">
-                    <a-tooltip>
-                        <template #title>{{ record.editTime }}</template>
-                        {{ record.editTime }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'createTime'">
-                    <a-tooltip>
-                        <template #title>{{ record.createTime }}</template>
-                        {{ record.createTime }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'reviewTime'">
-                    <a-tooltip>
-                        <template #title>{{ record.reviewTime }}</template>
-                        {{ record.reviewTime }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'action'">
-                    <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.PASS)"
-                        v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS">
-                        通过
-                    </a-button>
-                    <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.REJECT)"
-                        v-else-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT">
-                        拒绝
-                    </a-button>
-                    <a-button type="primary" danger ghost @click="doDelete(record.id)">
-                        删除
-                    </a-button>
-                </template>
-            </template>
-        </a-table>
+            </a-table>
         </div>
     </div>
 
@@ -265,30 +266,30 @@ const doDelete = async (id) => {
     }
 }
 const doReview = async (id, reviewStatus, reviewMessage = '') => {
-    if(data.value.length === 1){
+    if (data.value.length === 1) {
         const res = await request.post('/api/picture/review', {
             id: id,
             reviewStatus: reviewStatus,
             reviewMessage: reviewMessage
         })
-        if(res?.code === 200){
+        if (res?.code === 200) {
             message.success('审核成功');
             const current = searchParams.value.current;
             searchParams.value.current = current - 1;
             loadData();
-        }else{
+        } else {
             message.error(`审核失败:${res?.message}`)
         }
-    }else{
+    } else {
         const res = await request.post('/api/picture/review', {
             id: id,
             reviewStatus: reviewStatus,
             reviewMessage: reviewMessage
         })
-        if(res?.code === 200){
+        if (res?.code === 200) {
             message.success('审核成功');
             loadData();
-        }else{
+        } else {
             message.error(`审核失败:${res?.message}`)
         }
     }
@@ -304,6 +305,4 @@ const doSearch = () => {
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

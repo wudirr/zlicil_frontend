@@ -4,10 +4,12 @@ import { createPinia } from 'pinia'
 import 'ant-design-vue/dist/reset.css';
 import App from './App.vue'
 import router from './router'
-
+import VueCropper from 'vue-cropper';
+import 'vue-cropper/dist/index.css';
 const app = createApp(App)
 
 app.use(createPinia())
 app.use(Antd)
 app.use(router)
+app.use(VueCropper)
 app.mount('#app')
