@@ -1,6 +1,7 @@
 <template>
     <div id="addPicturePage">
-        <ImageCropper :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="cropperModalRef"/>
+        <ImageCropper :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="cropperModalRef" />
+        <PictureOutPaintingModal :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="outPaintingRef" />
         <div class="page-header">
             <div class="header-content">
                 <h1 class="page-title">
@@ -26,7 +27,8 @@
                                 <p class="card-desc">支持 JPG、PNG、WEBP 格式，最大 10MB</p>
                             </div>
                             <div class="card-body">
-                                <UploadPicturePage :uploadPictureVO="picture" :onSuccess="onSuccess" :space-id="spaceId"/>
+                                <UploadPicturePage :uploadPictureVO="picture" :onSuccess="onSuccess"
+                                    :space-id="spaceId" />
                             </div>
                         </div>
                     </div>
@@ -37,8 +39,9 @@
                         <template #clearIcon>
                             <DeleteOutlined />
                         </template></a-input-search>
-                        <div style="margin-top: 5px;"></div>
-                    <img v-if="picture.url" :src="picture.url" style="width:100%; height: 100%;max-height: 480px; object-fit: contain;"></img>
+                    <div style="margin-top: 5px;"></div>
+                    <img v-if="picture.url" :src="picture.url"
+                        style="width:100%; height: 100%;max-height: 480px; object-fit: contain;"></img>
                 </a-tab-pane>
             </a-tabs>
             <!-- 表单区域 -->
@@ -52,7 +55,18 @@
                             </h3>
                             <p class="card-desc">完善图片信息，便于管理和检索</p>
                         </div>
-                        <a-button type="primary" ghost @click="cropper">裁剪图片</a-button>
+                        <a-space>
+                            <a-button type="primary" ghost @click="outPainting">AI扩图
+                                <template #icon>
+                                    <HighlightOutlined />
+                                </template>
+                            </a-button>
+                            <a-button type="link" @click="cropper">裁剪图片
+                                <template #icon>
+                                    <ScissorOutlined />
+                                </template>
+                            </a-button>
+                        </a-space>
                         <!-- 预览提示按钮 -->
                         <div v-if="picture?.url" class="preview-tip" @click="previewVisible = true">
                             <span class="preview-icon">🔍</span>
@@ -88,7 +102,7 @@
                             </a-form-item>
 
                             <a-form-item class="submit-item">
-                                <a-button type="primary" html-type="submit" size="large" block class="submit-btn">s
+                                <a-button type="primary" html-type="submit" size="large" block class="submit-btn">
                                     <span class="btn-icon">✨</span>
                                     保存并提交
                                 </a-button>
@@ -114,12 +128,17 @@
 </template>
 
 <script setup>
+import {
+    ScissorOutlined,
+    HighlightOutlined
+} from '@ant-design/icons-vue';
 import { onMounted, reactive, ref, watch } from 'vue';
 import UploadPicturePage from './UploadPicturePage.vue';
 import request from '@/common/request';
 import { useRoute, useRouter } from 'vue-router';
 import { Form, message } from 'ant-design-vue';
 import ImageCropper from './ImageCropper.vue';
+import PictureOutPaintingModal from './PictureOutPaintingModal.vue';
 const picture = ref({});
 const name = ref('');
 const categoryOptions = ref([]);
@@ -145,11 +164,11 @@ onMounted(async () => {
             message.error('查询失败')
         }
     }
-    if(spaceId.value){
-        const res = await request.get('/api/space/get/id',{id: spaceId.value});
-        if(res?.code === 200){
+    if (spaceId.value) {
+        const res = await request.get('/api/space/get/id', { id: spaceId.value });
+        if (res?.code === 200) {
             spaceName.value = res.data.name;
-        }else{
+        } else {
             message.error(`查询空间失败${res.message}`)
         }
     }
@@ -173,14 +192,15 @@ onMounted(async () => {
     }
 })
 const cropperModalRef = ref();
+const outPaintingRef = ref();
 const router = useRouter();
 const onSubmit = async () => {
     const res = await request.post('/api/picture/edit', formData.value);
     if (res?.code === 200) {
         message.success('提交成功');
-        if(spaceId.value && spaceId.value !== ''){
+        if (spaceId.value && spaceId.value !== '') {
             router.replace(`/space/${spaceId.value}`)
-        }else{
+        } else {
             router.replace(`/picture/${picture.value.id}`)
         }
     } else {
@@ -190,7 +210,8 @@ const onSubmit = async () => {
 const upload = async () => {
     const res = await request.post('/api/picture/upload/url', {
         url: url.value,
-        id: picture.value.id
+        id: picture.value.id,
+        spaceId: spaceId.value
     });
     if (res?.code === 200) {
         message.success('上传成功');
@@ -208,7 +229,7 @@ const onSuccess = (data) => {
     formData.value.id = data.id;
 }
 const formData = ref({
-    
+
 })
 const onFinishFailed = errorInfo => {
     message.error('缺少必填项')
@@ -219,6 +240,10 @@ const callback = (newPicture) => {
 //裁剪事件
 const cropper = () => {
     cropperModalRef.value?.openModal();
+}
+//扩图事件
+const outPainting = () => {
+    outPaintingRef.value?.openModal();
 }
 </script>
 
