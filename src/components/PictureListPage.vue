@@ -148,7 +148,7 @@ const deletePicture = async () => {
 const router = useRouter();
 const goToDetail = (id,spaceId) => {
     if (spaceId && spaceId !== '') {
-        router.push(`/picture/${id}?props.spaceId=${spaceId}`)
+        router.push(`/picture/${id}?spaceId=${spaceId}`)
     } else {
         router.push(`/picture/${id}`)
     }

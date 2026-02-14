@@ -5,14 +5,14 @@
                 <a-space>
                     <h2>{{ space.name }}(私人空间)</h2>
                     <a-tag color="green" v-if="space.level === SPACE_LEVEL_ENUM.COMMON">
-                            {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
-                        </a-tag>
-                        <a-tag color="orange" v-if="space.level === SPACE_LEVEL_ENUM.PROCESSIONAL">
-                            {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
-                        </a-tag>
-                        <a-tag color="cyan" v-if="space.level === SPACE_LEVEL_ENUM.FLAGSHIP">
-                            {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
-                        </a-tag>
+                        {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
+                    </a-tag>
+                    <a-tag color="orange" v-if="space.level === SPACE_LEVEL_ENUM.PROCESSIONAL">
+                        {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
+                    </a-tag>
+                    <a-tag color="cyan" v-if="space.level === SPACE_LEVEL_ENUM.FLAGSHIP">
+                        {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
+                    </a-tag>
                     <a-tooltip>
                         <template #title>容量:{{ space.totalCount + '/' + space.maxTotal }}
                             占用:{{ formatSize(space.totalSize) + '/' + formatSize(space.maxSize) }}</template>
@@ -53,7 +53,7 @@ import SearchComponents from './SearchComponents.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ColorPicker } from 'vue3-colorpicker';
 import BatchEditModal from './BatchEditModal.vue';
-import { SPACE_LEVEL_MAP ,SPACE_LEVEL_ENUM} from '@/common/spaceLevel';
+import { SPACE_LEVEL_MAP, SPACE_LEVEL_ENUM } from '@/common/spaceLevel';
 const props = defineProps({
     id: {
         type: String,
@@ -167,9 +167,16 @@ const loadData = async () => {
         data.value = res.data.records;
         total.value = res.data.total;
         loading.value = false;
-        console.log(data.value);
+        //重新获取空间信息
+        const spaceRes = await request.get('/api/space/get/id', { id: props.id });
+        if (spaceRes?.code === 200) {
+            space.value = spaceRes.data;
+        } else {
+            message.error('查询空间失败')
+        }
+        //获取图片信息
     } else {
-        message.error(`查询失败:${res?.message}`);
+        message.error(`查询失败:${spaceRes?.message}`);
     }
 }
 const batchEdit = () => {

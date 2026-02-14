@@ -81,20 +81,17 @@
                                     class="custom-input" />
                             </a-form-item>
 
-                            <a-form-item label="简述" name="introduction" class="form-item-custom"
-                                :rules="[{ required: true, message: '填写简述' }]">
+                            <a-form-item label="简述" name="introduction" class="form-item-custom">
                                 <a-textarea v-model:value="formData.introduction" placeholder="描述这张图片的内容、风格或创作灵感..."
                                     size="large" :auto-size="{ minRows: 2, maxRows: 4 }" class="custom-textarea" />
                             </a-form-item>
 
-                            <a-form-item label="分类" name="category" class="form-item-custom"
-                                :rules="[{ required: true, message: '标明分类' }]">
+                            <a-form-item label="分类" name="category" class="form-item-custom">
                                 <a-auto-complete v-model:value="formData.category" :options="categoryOptions"
                                     placeholder="选择或输入分类，如：风景、人物、抽象..." :backfill="true" :allowClear="true" size="large"
                                     class="custom-input" />
                             </a-form-item>
-                            <a-form-item label="标签" name="tags" class="form-item-custom"
-                                :rules="[{ required: true, message: '指定标签' }]">
+                            <a-form-item label="标签" name="tags" class="form-item-custom">
                                 <a-select mode="tags" v-model:value="formData.tags" placeholder="添加标签，用回车分隔"
                                     :options="tagOptions" size="large" class="custom-select"
                                     :max-tag-count="maxTagCount">
@@ -195,7 +192,10 @@ const cropperModalRef = ref();
 const outPaintingRef = ref();
 const router = useRouter();
 const onSubmit = async () => {
-    const res = await request.post('/api/picture/edit', formData.value);
+    const res = await request.post('/api/picture/edit', {
+        ...formData.value,
+        spaceId: spaceId.value,
+    });
     if (res?.code === 200) {
         message.success('提交成功');
         if (spaceId.value && spaceId.value !== '') {
@@ -204,7 +204,7 @@ const onSubmit = async () => {
             router.replace(`/picture/${picture.value.id}`)
         }
     } else {
-        message.error(`提交失败:${res.message}`)
+        message.error(`提交失败:${res?.message}`)
     }
 }
 const upload = async () => {
