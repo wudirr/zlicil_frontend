@@ -23,6 +23,7 @@ import MySpace from '@/components/MySpace.vue';
 import SpacePage from '@/components/SpacePage.vue';
 import GetSimilarPicturePage from '@/components/GetSimilarPicturePage.vue';
 import GetSimilarPictureByUrl from '@/components/GetSimilarPictureByUrl.vue';
+import AnalyzePage from '@/components/analyze/AnalyzePage.vue';
 const routes = [{
         path: '/',
         name: '主页',
@@ -142,6 +143,12 @@ const routes = [{
         path: '/noauth',
         name: '无权限界面',
         component: NoAuthPage,
+        is_hidden: true,
+    },
+    {
+        path: '/analyze',
+        name: '分析页面',
+        component: AnalyzePage,
         is_hidden: true,
     },
     {

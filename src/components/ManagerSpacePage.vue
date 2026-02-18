@@ -5,19 +5,21 @@
                 <h2>空间管理</h2>
                 <a-space>
                     <a-button type="primary" href="/addSpace" target="_blank">+ 创建空间</a-button>
+                    <a-button type="primary" ghost href="/analyze?queryAll=1" target="_blank">分析全部空间</a-button>
+                    <a-button type="primary" ghost href="/analyze?queryPublic=1" target="_blank">分析公共空间</a-button>
                 </a-space>
             </a-flex>
         </div>
         <div class="search_form" style="margin-top: 20px;">
             <a-space>
                 <a-input v-model:value="searchParams.id" placeholder="请输入id" style="max-width: 240px"
-                    @press-enter="doSearch" allow-clear/>
+                    @press-enter="doSearch" allow-clear />
                 <span></span>
                 <a-input v-model:value="searchParams.userId" placeholder="请输入用户id" style="max-width: 240px"
-                    @press-enter="doSearch" allow-clear/>
+                    @press-enter="doSearch" allow-clear />
                 <span></span>
                 <a-input v-model:value="searchParams.userAccount" placeholder="请输入账户" style="max-width: 240px"
-                    @press-enter="doSearch" allow-clear/>
+                    @press-enter="doSearch" allow-clear />
                 <span></span>
                 <a-select v-model:value="searchParams.level" :options="SPACE_LEVEL_OPTIONS" placeholder="请输入空间等级"
                     style="min-width: 180px" allow-clear />
@@ -70,6 +72,9 @@
                 </template>
                 <template v-else-if="column.key === 'action'">
                     <a-space>
+                        <a-button type="link" :href='`/analyze?spaceId=${record.id}`' target="_blank">
+                            分析空间
+                        </a-button>
                         <a-button type="primary" primary ghost @click="doUpdate(record.id)">
                             扩展
                         </a-button>
@@ -191,7 +196,7 @@ const doUpdate = (id) => {
 }
 const deleteSpace = async () => {
     if (data.value.length === 1) {
-        const res = await request.post('/api/space/delete', { id:deleteId.value })
+        const res = await request.post('/api/space/delete', { id: deleteId.value })
         if (res.code === 200) {
             message.success('删除成功');
             const current = searchParams.value.current;
@@ -201,7 +206,7 @@ const deleteSpace = async () => {
             message.error('删除失败')
         }
     } else {
-        const res = await request.post('/api/space/delete', { id:deleteId.value })
+        const res = await request.post('/api/space/delete', { id: deleteId.value })
         if (res.code === 200) {
             message.success('删除成功');
             loadData();

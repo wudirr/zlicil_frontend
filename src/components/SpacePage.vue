@@ -23,24 +23,25 @@
             </div>
             <div>
                 <a-space>
+                    <a-button type="primary" ghost :href='`/uploadPicture?spaceId=${props.id}`'>+ 上传图片</a-button>
                     <a-button type="primary" ghost @click="batchEdit">批量修改</a-button>
-                    <a-button type="primary" ghost :href="`/uploadPicture?spaceId=${props.id}`"">+ 上传图片</a-button>
+                    <a-button type="primary" ghost :href='`/analyze?spaceId=${props.id}`' target="_blank">
+                        分析空间
+                    </a-button>
                 </a-space>
             </div>
         </a-flex>
         <SearchComponents :searchParams="searchParams" :doSearch="doSearch" :doReset="doReset" />
-                    <!-- 按颜色搜索 -->
-                    <a-form-item label="按颜色搜索" style="margin-top: 16px">
-                        <color-picker format="hex" @pureColorChange="onColorChange" />
-                    </a-form-item>
-                    <div style="margin-top: 16px;"></div>
-                    <PictureListPage :data="data" :loading="loading" :isPrivate="true" :loadData="loadData"
-                        :spaceId="props.id" />
-                    <a-pagination v-model:current="searchParams.current" :total="total"
-                        v-model:pageSize="searchParams.pageSize" :showSizeChanger="false" @change="pageChange"
-                        style="text-align: right;" />
-                    <BatchEditModal :onSubmit="onSubmit" ref="batchEditRef" :formData="formData" />
-            </div>
+        <!-- 按颜色搜索 -->
+        <a-form-item label="按颜色搜索" style="margin-top: 16px">
+            <color-picker format="hex" @pureColorChange="onColorChange" />
+        </a-form-item>
+        <div style="margin-top: 16px;"></div>
+        <PictureListPage :data="data" :loading="loading" :isPrivate="true" :loadData="loadData" :spaceId="props.id" />
+        <a-pagination v-model:current="searchParams.current" :total="total" v-model:pageSize="searchParams.pageSize"
+            :showSizeChanger="false" @change="pageChange" style="text-align: right;" />
+        <BatchEditModal :onSubmit="onSubmit" ref="batchEditRef" :formData="formData" />
+    </div>
 </template>
 
 <script setup>
