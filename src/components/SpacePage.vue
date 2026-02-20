@@ -24,9 +24,16 @@
             <div>
                 <a-space>
                     <a-button type="primary" ghost :href='`/uploadPicture?spaceId=${props.id}`'>+ 上传图片</a-button>
-                    <a-button type="primary" ghost @click="batchEdit">批量修改</a-button>
+                    <a-button type="primary" ghost @click="batchEdit">批量修改
+                        <template #icon>
+                            <EditOutlined />
+                        </template>
+                    </a-button>
                     <a-button type="primary" ghost :href='`/analyze?spaceId=${props.id}`' target="_blank">
                         分析空间
+                        <template #icon>
+                            <BarChartOutlined />
+                        </template>
                     </a-button>
                 </a-space>
             </div>
@@ -55,6 +62,10 @@ import { useRoute, useRouter } from 'vue-router';
 import { ColorPicker } from 'vue3-colorpicker';
 import BatchEditModal from './BatchEditModal.vue';
 import { SPACE_LEVEL_MAP, SPACE_LEVEL_ENUM } from '@/common/spaceLevel';
+import {
+    EditOutlined,
+    BarChartOutlined,
+} from '@ant-design/icons-vue';
 const props = defineProps({
     id: {
         type: String,
@@ -175,9 +186,18 @@ const loadData = async () => {
         } else {
             message.error('查询空间失败')
         }
-        //获取图片信息
     } else {
-        message.error(`查询失败:${spaceRes?.message}`);
+        message.error(`查询失败:${res?.message}`);
+    }
+}
+const getPicture = async () => {
+    const res = await request.post('/api/picture/get/list/vo', searchParams.value)
+    if (res?.code === 200) {
+        data.value = res.data.records;
+        total.value = res.data.total;
+        loading.value = false;
+    } else {
+        message.error(`查询失败:${res?.message}`);
     }
 }
 const batchEdit = () => {
@@ -197,7 +217,7 @@ onMounted(async () => {
         message.error('查询空间失败')
     }
     //获取图片信息
-    loadData();
+    getPicture();
 })
 </script>
 

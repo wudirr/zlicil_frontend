@@ -16,7 +16,6 @@ import VChart from 'vue-echarts'
 import 'echarts'
 import 'echarts-wordcloud'
 import request from '@/common/request';
-import { formatSize } from '@/common/formatUtil';
 import { useUserLoginStore } from '@/stores/userLogin';
 import roleEnum from '@/common/roleEnum';
 const loading = ref(false);
