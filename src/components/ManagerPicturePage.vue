@@ -110,7 +110,7 @@
                             通过
                         </a-button>
                         <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.REJECT)"
-                            v-else-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT">
+                            v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT">
                             拒绝
                         </a-button>
                         <a-button type="primary" danger ghost @click="doDelete(record.id)">

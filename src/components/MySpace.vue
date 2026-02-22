@@ -24,6 +24,7 @@ const checkUserSpace = async () => {
     const searchParams = ref({
         "current": 1,
         "pageSize": 1,
+        "spaceType": 0,
         "userId": user.id
     })
     const res = await request.post('/api/space/get/list/vo',searchParams.value);

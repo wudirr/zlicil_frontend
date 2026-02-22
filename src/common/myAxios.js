@@ -21,7 +21,6 @@ myAxios.interceptors.response.use(function (response) {
     // 2xx 范围内的状态码都会触发该函数。
     // 对响应数据做点什么
     //showToast({ message: '请求成功', type: 'success', duration: 800 });
-    console.log('正常响应' + response.data)
     if(response.data.code === 40101){
       window.location.href = '/noauth';
     }

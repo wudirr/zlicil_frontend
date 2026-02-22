@@ -1,7 +1,8 @@
 <template>
     <div id="addSpacePage">
         <h1 v-if="spaceId && spaceId !== ''">扩展空间</h1>
-        <h1 v-else>创建空间</h1>
+        <h1 v-else-if="spaceType === SPACE_TYPE_ENUM.PRIVATE">创建私人空间</h1>
+        <h1 v-else-if="spaceType === SPACE_TYPE_ENUM.TEAM">创建团队空间</h1>
         <div style="margin-top: 20px;"></div>
         <a-form :model="spaceParams" name="pictureForm" autocomplete="off" layout="vertical"
             @finishFailed="onFinishFailed">
@@ -10,15 +11,15 @@
             </a-form-item>
             <a-form-item label="空间级别" name="level" :rules="[{ required: true, message: '必填' }]">
                 <a-select v-model:value="spaceParams.level" :options="SPACE_LEVEL_OPTIONS" placeholder="空间级别"
-                    style="min-width: 180px" allow-clear :firstActiveValue="spaceParams.level"/>
+                    style="min-width: 180px" allow-clear :firstActiveValue="spaceParams.level" />
             </a-form-item>
             <a-form-item label="空间最大容量" name="maxTotal" v-if="spaceId && spaceId !== ''">
-                <a-input v-model:value="spaceParams.maxTotal" placeholder="空间最大容量"
-                    style="min-width: 180px" allow-clear />
+                <a-input v-model:value="spaceParams.maxTotal" placeholder="空间最大容量" style="min-width: 180px"
+                    allow-clear />
             </a-form-item>
             <a-form-item label="空间最大存储" name="maxSize" v-if="spaceId && spaceId !== ''">
-                <a-input v-model:value="spaceParams.maxSize" placeholder="空间最大存储"
-                    style="min-width: 180px" allow-clear />
+                <a-input v-model:value="spaceParams.maxSize" placeholder="空间最大存储" style="min-width: 180px"
+                    allow-clear />
             </a-form-item>
             <a-form-item class="submit-item">
                 <a-button type="primary" html-type="submit" size="large" block class="submit-btn" :loading="loading"
@@ -48,14 +49,21 @@
 <script setup>
 import request from '@/common/request';
 import { message } from 'ant-design-vue';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS, SPACE_LEVEL_ENUM } from '@/common/spaceLevel';
 import { formatSize } from '@/common/formatUtil';
 import { StarTwoTone, ThunderboltTwoTone, RocketTwoTone } from '@ant-design/icons-vue';
+import { SPACE_TYPE_ENUM } from '@/common/SpaceTypeEnum';
 const loading = ref(false);
 const spaceParams = ref({
     level: '普通版'
+})
+const spaceType = computed(() => {
+    if (route.query?.spaceType) {
+        return Number(route.query?.spaceType)
+    }
+    return SPACE_TYPE_ENUM.PRIVATE;
 })
 const route = useRoute();
 const spaceId = ref(route.query.spaceId);
@@ -67,31 +75,31 @@ onMounted(async () => {
     } else {
         message.error('未知错误')
     }
-    if(spaceId.value && spaceId.value !== ''){
+    if (spaceId.value && spaceId.value !== '') {
         const spaceRes = await request.post('/api/space/get/list', {
             current: 1,
             pageSize: 1,
             id: spaceId.value
         })
-        if(spaceRes?.code === 200){
+        if (spaceRes?.code === 200) {
             spaceParams.value = spaceRes.data.records[0]
             spaceParams.value.level = SPACE_LEVEL_MAP[spaceParams.value.level]
-        }else{
-            message.error(`查询空间失败:${spaceRes.message}`)   
+        } else {
+            message.error(`查询空间失败:${spaceRes.message}`)
         }
     }
 })
 const router = useRouter();
 const number2Level = () => {
-    if(spaceParams.value.level === SPACE_LEVEL_MAP[SPACE_LEVEL_ENUM.COMMON]){
+    if (spaceParams.value.level === SPACE_LEVEL_MAP[SPACE_LEVEL_ENUM.COMMON]) {
         spaceParams.value.level = SPACE_LEVEL_ENUM.COMMON
         return;
     }
-    if(spaceParams.value.level === SPACE_LEVEL_MAP[SPACE_LEVEL_ENUM.PROCESSIONAL]){
+    if (spaceParams.value.level === SPACE_LEVEL_MAP[SPACE_LEVEL_ENUM.PROCESSIONAL]) {
         spaceParams.value.level = SPACE_LEVEL_ENUM.PROCESSIONAL
         return;
     }
-    if(spaceParams.value.level === SPACE_LEVEL_MAP[SPACE_LEVEL_ENUM.FLAGSHIP]){
+    if (spaceParams.value.level === SPACE_LEVEL_MAP[SPACE_LEVEL_ENUM.FLAGSHIP]) {
         spaceParams.value.level = SPACE_LEVEL_ENUM.FLAGSHIP
         return;
     }
@@ -107,11 +115,12 @@ const onSubmit = async () => {
     }
     try {
         loading.value = true;
-        if(spaceId.value && spaceId.value !== ''){
+        if (spaceId.value && spaceId.value !== '') {
             number2Level();
-            const res = await request.post('/api/space/update',{
+            const res = await request.post('/api/space/update', {
                 ...spaceParams.value,
-                id: spaceId.value
+                id: spaceId.value,
+                spaceType: spaceType.value,
             })
             if (res?.code === 200) {
                 message.success('扩展成功');
@@ -121,9 +130,12 @@ const onSubmit = async () => {
                 message.error(`扩展失败:${res?.message}`)
                 loading.value = false;
             }
-        }else{
+        } else {
             number2Level();
-            const res = await request.post('/api/space/add', spaceParams.value);
+            const res = await request.post('/api/space/add', {
+                ...spaceParams.value,
+                spaceType: spaceType.value,
+            });
             if (res?.code === 200) {
                 message.success('创建成功');
                 loading.value = false;

@@ -6,7 +6,6 @@ function get(url, params = {}) {
         })
         .then(function (response) {
             // 处理成功情况
-            console.log(response);
             return response;
         })
         .catch(function (error) {
@@ -19,7 +18,6 @@ function get(url, params = {}) {
 function post(url, data = {}) {
     return myAxios.post(url, data)
         .then(function (response) {
-            console.log(response);
             return response;
         })
         .catch(function (error) {
@@ -37,7 +35,6 @@ function uploadPicture(url, file = {},id,spaceId) {
     // axios 会自动识别 FormData 并设置正确的 headers
     return myAxios.post(url, formData)
         .then(function (response) {
-            console.log(response);
             return response;
         })
         .catch(function (error) {
@@ -48,7 +45,6 @@ function uploadPicture(url, file = {},id,spaceId) {
 function put(url, data = {}) {
     return myAxios.put(url, data)
         .then(function (response) {
-            console.log(response);
             return response;
         })
         .catch(function (error) {
@@ -62,7 +58,6 @@ function deleteRequest(url, params = {}) {
         })
         .then(function (response) {
             // 处理成功情况
-            console.log(response);
             return response;
         })
         .catch(function (error) {

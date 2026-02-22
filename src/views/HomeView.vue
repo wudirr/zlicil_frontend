@@ -78,7 +78,6 @@ const loadData = async () => {
     data.value = res.data.records;
     total.value = res.data.total;
     loading.value = false;
-    console.log(data.value);
   } else {
     message.error(`查询失败:${res?.message}`);
   }

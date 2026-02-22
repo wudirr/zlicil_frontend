@@ -16,7 +16,7 @@
             <a-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" :xxl="12">
                 <AnalyzeUserUploadPicture :query-all="queryAll" :query-public="queryPublic" :space-id="spaceId" />
             </a-col>
-            <a-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" :xxl="12" v-if="spaceId === ''">
+            <a-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" :xxl="12" >
                 <AnalyzeSpaceTopN />
             </a-col>
         </a-row>

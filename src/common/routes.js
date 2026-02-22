@@ -24,6 +24,8 @@ import SpacePage from '@/components/SpacePage.vue';
 import GetSimilarPicturePage from '@/components/GetSimilarPicturePage.vue';
 import GetSimilarPictureByUrl from '@/components/GetSimilarPictureByUrl.vue';
 import AnalyzePage from '@/components/analyze/AnalyzePage.vue';
+import NotFound from '@/components/NotFound.vue';
+import ManagerSpaceUserPage from '@/components/ManagerSpaceUserPage.vue';
 const routes = [{
         path: '/',
         name: '主页',
@@ -59,6 +61,15 @@ const routes = [{
         icon: PartitionOutlined,
         meta: {
             access: roleEnum.IS_ADMIN
+        }
+    },
+    {
+        path: '/manager/spaceUser',
+        name: '成员管理',
+        component: ManagerSpaceUserPage,
+        is_hidden: true,
+        meta: {
+            access: roleEnum.IS_COMMON
         }
     },
     {
@@ -143,6 +154,12 @@ const routes = [{
         path: '/noauth',
         name: '无权限界面',
         component: NoAuthPage,
+        is_hidden: true,
+    },
+    {
+        path: '/notFound',
+        name: '页面走丢',
+        component: NotFound,
         is_hidden: true,
     },
     {
