@@ -3,7 +3,8 @@
         <a-flex justify="space-between">
             <div>
                 <a-space>
-                    <h2>{{ space.name }}(私人空间)</h2>
+                    <h2 v-if="space.spaceType === SPACE_TYPE_ENUM.PRIVATE">{{ space.name }}(私人空间)</h2>
+                    <h2 v-else-if="space.spaceType === SPACE_TYPE_ENUM.TEAM">{{ space.name }}(团队空间)</h2>
                     <a-tag color="green" v-if="space.level === SPACE_LEVEL_ENUM.COMMON">
                         {{ SPACE_LEVEL_MAP[space.level] || '普通' }}
                     </a-tag>
@@ -23,13 +24,22 @@
             </div>
             <div>
                 <a-space>
-                    <a-button type="primary" ghost :href='`/uploadPicture?spaceId=${props.id}`'>+ 上传图片</a-button>
-                    <a-button type="primary" ghost @click="batchEdit">批量修改
+                    <a-button type="primary" :href='`/uploadPicture?spaceId=${props.id}`' v-if="canUpload">+
+                        上传图片</a-button>
+                    <a-button type="primary" ghost :href='`/manager/spaceUser?id=${props.id}`' target="_blank"
+                        v-if="space.spaceType === SPACE_TYPE_ENUM.TEAM && canManage">
+                        成员管理
+                        <template #icon>
+                            <TeamOutlined />
+                        </template>
+                    </a-button>
+                    <a-button type="primary" ghost @click="batchEdit" v-if="canEdit">批量修改
                         <template #icon>
                             <EditOutlined />
                         </template>
                     </a-button>
-                    <a-button type="primary" ghost :href='`/analyze?spaceId=${props.id}`' target="_blank">
+                    <a-button type="primary" ghost :href='`/analyze?spaceId=${props.id}`' target="_blank"
+                        v-if="canManage">
                         分析空间
                         <template #icon>
                             <BarChartOutlined />
@@ -44,7 +54,9 @@
             <color-picker format="hex" @pureColorChange="onColorChange" />
         </a-form-item>
         <div style="margin-top: 16px;"></div>
-        <PictureListPage :data="data" :loading="loading" :isPrivate="true" :loadData="loadData" :spaceId="props.id" />
+        <PictureListPage :data="data" :loading="loading" :isPrivate="true" :loadData="loadData" :spaceId="props.id"
+            :canEdit="canEdit" :canDelete="canDelete" :canManager="canManage" :canUpload="canUpload"
+            :canViewer="canViewer" />
         <a-pagination v-model:current="searchParams.current" :total="total" v-model:pageSize="searchParams.pageSize"
             :showSizeChanger="false" @change="pageChange" style="text-align: right;" />
         <BatchEditModal :onSubmit="onSubmit" ref="batchEditRef" :formData="formData" />
@@ -52,20 +64,23 @@
 </template>
 
 <script setup>
-import request from '@/common/request';
-import { message } from 'ant-design-vue';
-import { onMounted, ref, reactive, computed } from 'vue';
-import PictureListPage from './PictureListPage.vue';
 import { formatSize } from '@/common/formatUtil';
-import SearchComponents from './SearchComponents.vue';
+import request from '@/common/request';
+import { SPACE_LEVEL_ENUM, SPACE_LEVEL_MAP } from '@/common/spaceLevel';
+import { SPACE_PERMISSION_ENUM } from '@/common/SpacePermission';
+import { SPACE_TYPE_ENUM } from '@/common/SpaceTypeEnum';
+import {
+    BarChartOutlined,
+    EditOutlined,
+    TeamOutlined,
+} from '@ant-design/icons-vue';
+import { message } from 'ant-design-vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ColorPicker } from 'vue3-colorpicker';
 import BatchEditModal from './BatchEditModal.vue';
-import { SPACE_LEVEL_MAP, SPACE_LEVEL_ENUM } from '@/common/spaceLevel';
-import {
-    EditOutlined,
-    BarChartOutlined,
-} from '@ant-design/icons-vue';
+import PictureListPage from './PictureListPage.vue';
+import SearchComponents from './SearchComponents.vue';
 const props = defineProps({
     id: {
         type: String,
@@ -73,6 +88,18 @@ const props = defineProps({
         default: ''
     }
 })
+const permissionList = ref([]);
+function checkPermission(permission) {
+    return computed(() => {
+        return (permissionList.value ?? []).includes(permission)
+    })
+}
+const canEdit = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
+const canViewer = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_VIEW);
+const canDelete = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_DELETE);
+const canUpload = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_UPLOAD);
+const canManage = checkPermission(SPACE_PERMISSION_ENUM.SPACE_USER_MANAGE);
+const space = ref({});
 const router = useRouter();
 const route = useRoute();
 const total = ref('');
@@ -89,6 +116,15 @@ const data = ref([
     }
 ]);
 const formData = ref({});
+watch(() => props.id, () => {
+    searchParams.value = {
+        current: 1,
+        pageSize: 12,
+        "sortField": "createTime",
+        "sortOrder": "descend",
+        "spaceId": props.id,
+    }
+})
 const onSubmit = async (newFormData) => {
     //执行批量更新操作
     const pictureIdList = data.value.map((item) => {
@@ -205,14 +241,14 @@ const batchEdit = () => {
         batchEditRef.value.openModal();
     }
 }
-const space = ref('');
-onMounted(async () => {
+watchEffect(async () => {
     if (route.query.page) {
         searchParams.value.current = route.query.page;
     }
     const res = await request.get('/api/space/get/id', { id: props.id });
     if (res?.code === 200) {
         space.value = res.data;
+        permissionList.value = res.data.permissions;
     } else {
         message.error('查询空间失败')
     }

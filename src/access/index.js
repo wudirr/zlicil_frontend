@@ -4,8 +4,6 @@ import checkAccess from './checkAccess';
 import { useUserLoginStore } from '@/stores/userLogin';
 //完成自动登录逻辑
 export default router.beforeEach(async (to, from, next) => {
-    //打印用户信息
-    console.log(`用户登录信息:${useUserLoginStore().loginUser?.userName ?? '未登录'}`);
     //获取登录用户
     const loginUser = useUserLoginStore().loginUser;
     if (!loginUser || loginUser ?.userRole === roleEnum.NO_LOGIN && !to.path.includes('/login') && !to.path.includes('/register')) {

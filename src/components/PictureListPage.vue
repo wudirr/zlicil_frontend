@@ -32,16 +32,16 @@
                         </div>
                     </template>
                     <template #actions v-if="props.isPrivate">
-                        <a-space @click="doShare(item.id)">
+                        <a-space @click="doShare(item.id)" v-if="canViewer">
                             <ShareAltOutlined />分享
                         </a-space>
-                        <a-space @click="doSearch(item.id)">
+                        <a-space @click="doSearch(item.id)" v-if="canViewer">
                             <search-outlined key="setting" />搜索
                         </a-space>
-                        <a-space @click="doEdit(item.id)">
+                        <a-space @click="doEdit(item.id)" v-if="canEdit">
                             <edit-outlined key="edit" />编辑
                         </a-space>
-                        <a-space @click="doDelete(item.id)">
+                        <a-space @click="doDelete(item.id)" v-if="canDelete">
                             <delete-outlined key="delete" />删除
                         </a-space>
                     </template>
@@ -91,6 +91,31 @@ const props = defineProps({
         type: String,
         default: '',
         required: false
+    },
+    canDelete: {
+        type: Boolean,
+        default: false,
+        required: false,
+    },
+    canUpload: {
+        type: Boolean,
+        default: false,
+        required: false,
+    },
+    canViewer: {
+        type: Boolean,
+        default: false,
+        required: false,
+    },
+    canEdit: {
+        type: Boolean,
+        default: false,
+        required: false,
+    },
+    canManager: {
+        type: Boolean,
+        default: false,
+        required: false,
     }
 })
 const pictureList = ref([]);

@@ -41,19 +41,19 @@
             </a-descriptions-item>
           </a-descriptions>
           <a-space>
-            <a-button type="link" size="large" :ghost="true" @click="download">
+            <a-button type="link" size="large" @click="download">
               <template #icon>
                 <CloudDownloadOutlined />
               </template>
               下载
             </a-button>
-            <a-button type="link" size="large" :ghost="true" href="https://github.com/wudirr" target="_blank">
+            <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
               <template #icon>
                 <GithubOutlined />
               </template>
               赞助
             </a-button>
-            <a-button type="link" size="large" :ghost="true" @click="doShare">
+            <a-button type="link" size="large" @click="doShare">
               <template #icon>
                 <ShareAltOutlined />
               </template>
@@ -68,7 +68,7 @@
                 <EditOutlined />
               </template>
             </a-button>
-            <a-button v-if="canEdit" danger @click="doDelete">
+            <a-button v-if="canDelete" danger @click="doDelete">
               删除
               <template #icon>
                 <DeleteOutlined />
@@ -93,13 +93,14 @@ import {
   ShareAltOutlined
 } from '@ant-design/icons-vue';
 import { message, Modal } from 'ant-design-vue';
-import { onMounted, ref, createVNode } from 'vue';
+import { onMounted, ref, createVNode, computed } from 'vue';
 import { formatSize } from '@/common/formatUtil';
 import { useUserLoginStore } from '@/stores/userLogin';
 import { useRoute, useRouter } from 'vue-router';
 import roleEnum from '@/common/roleEnum';
 import { downloadImage } from '@/common/downloadUtil';
 import ShareModal from './ShareModal.vue';
+import { SPACE_PERMISSION_ENUM } from '@/common/SpacePermission';
 const props = defineProps({
   id: {
     type: String,
@@ -110,20 +111,24 @@ const props = defineProps({
 const shareModalRef = ref();
 const currentUrl = ref('')
 const router = useRouter();
-const canEdit = ref();
 const pictureVO = ref({});
 const user = ref({});
 const route = useRoute();
 const spaceId = ref(route.query.spaceId);
+const permissionList = ref([]);
+function checkPermission(permission) {
+    return computed(() => {
+        return (permissionList.value ?? []).includes(permission)
+    })
+}
+const canEdit = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
+const canDelete = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_DELETE);
 onMounted(async () => {
   const res = await request.get('/api/picture/get/id', { id: props.id });
   if (res?.code === 200) {
     pictureVO.value = res.data;
     user.value = res.data.user;
-    const loginUser = useUserLoginStore().loginUser;
-    if (loginUser?.id === user.value.id || loginUser?.userRole === roleEnum.IS_ADMIN) {
-      canEdit.value = true;
-    }
+    permissionList.value = res.data.permissions;
   } else {
     message.error(`查询失败${res.message}`);
   }

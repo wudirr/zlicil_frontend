@@ -143,6 +143,9 @@ const logOut = async () => {
     }
 }
 router.afterEach((to, from, next) => {
+    if(to.matched.length === 0){
+        router.push('/notFound')
+    }
     current.value = [to.path];
 })
 </script>
