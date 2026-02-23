@@ -41,21 +41,21 @@
             </a-descriptions-item>
           </a-descriptions>
           <a-space>
-            <a-button type="link" size="large" @click="download">
+            <a-button type="link" size="large" @click="download"/>
             <a-button type="link" size="large" @click="download">
               <template #icon>
                 <CloudDownloadOutlined />
               </template>
               下载
             </a-button>
-            <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
+            <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank"/>
             <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
               <template #icon>
                 <GithubOutlined />
               </template>
               赞助
             </a-button>
-            <a-button type="link" size="large" @click="doShare">
+            <a-button type="link" size="large" @click="doShare"/>
             <a-button type="link" size="large" @click="doShare">
               <template #icon>
                 <ShareAltOutlined />
@@ -71,7 +71,7 @@
                 <EditOutlined />
               </template>
             </a-button>
-            <a-button v-if="canDelete" danger @click="doDelete">
+            <a-button v-if="canDelete" danger @click="doDelete"/>
             <a-button v-if="canDelete" danger @click="doDelete">
               删除
               <template #icon>
