@@ -139,7 +139,7 @@ const onSubmit = async () => {
             if (res?.code === 200) {
                 message.success('创建成功');
                 loading.value = false;
-                router.back();
+                window.location.href = `/`;
             } else {
                 message.error(`创建失败:${res?.message}`)
                 loading.value = false;
