@@ -42,17 +42,20 @@
           </a-descriptions>
           <a-space>
             <a-button type="link" size="large" @click="download">
+            <a-button type="link" size="large" @click="download">
               <template #icon>
                 <CloudDownloadOutlined />
               </template>
               下载
             </a-button>
             <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
+            <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
               <template #icon>
                 <GithubOutlined />
               </template>
               赞助
             </a-button>
+            <a-button type="link" size="large" @click="doShare">
             <a-button type="link" size="large" @click="doShare">
               <template #icon>
                 <ShareAltOutlined />
@@ -68,6 +71,7 @@
                 <EditOutlined />
               </template>
             </a-button>
+            <a-button v-if="canDelete" danger @click="doDelete">
             <a-button v-if="canDelete" danger @click="doDelete">
               删除
               <template #icon>
@@ -181,6 +185,7 @@ watchEffect(async () => {
   if (res?.code === 200) {
     pictureVO.value = res.data;
     user.value = res.data.user;
+    permissionList.value = res.data.permissions;
     permissionList.value = res.data.permissions;
   } else {
     message.error(`查询失败${res.message}`);
