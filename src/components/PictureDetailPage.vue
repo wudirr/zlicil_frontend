@@ -1,93 +1,116 @@
 <template>
   <div id="pictureDetailPage">
     <a-row :gutter="[16, 16]">
-      <a-col :sm="24" :md="16" :large="16" :xl="16">
-        <a-card title="图片预览">
-          <a-image :src="pictureVO.url" style="max-height: 600px;object-fit: cover;" />
-        </a-card>
+      <a-col :sm="24" :md="16" :lg="16" :xl="16">
+        <div>
+          <a-card title="图片预览" class="transparent-card" :bordered="false">
+            <a-image :src="pictureVO.url" style="height: 100%;width: 100%;object-fit: cover;" />
+          </a-card>
+        </div>
       </a-col>
-      <a-col :sm="24" :md="8" :large="8" :xl="8">
-        <a-card>
-          <a-descriptions title="图片信息" :column="1">
-            <a-descriptions-item label="作者">
-              <a-space>
-                <a-avatar :src="user.userAvatar" size="medium"></a-avatar>
-                <div>{{ user.userName }}</div>
-              </a-space>
-            </a-descriptions-item>
-            <a-descriptions-item label="名称">{{ pictureVO.name }}</a-descriptions-item>
-            <a-descriptions-item label="简介">{{ pictureVO.introduction || '暂无简介' }}</a-descriptions-item>
-            <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
-            <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
-            <a-descriptions-item label="大小">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
-            <a-descriptions-item label="分辨率">{{ pictureVO.picWidth + ' x ' + pictureVO.picHeight
-            }}</a-descriptions-item>
-            <a-descriptions-item label="比例">{{ pictureVO.picScale }}</a-descriptions-item>
-            <a-descriptions-item label="分类"><a-tag color="pink" :bordered="false">
-                {{ pictureVO.category || '默认' }}
-              </a-tag></a-descriptions-item>
-            <a-descriptions-item label="标签">
-              <a-tag v-for="tag in (pictureVO.tags || ['暂无'])" color="cyan" :bordered="false">
-                {{ tag }}
-              </a-tag>
-            </a-descriptions-item>
-            <a-descriptions-item label="主色调" v-if="pictureVO.picColor">
-              <div :style="{
-                backgroundColor: pictureVO.picColor,
-                width: '20px',
-                height: '20px',
-                marginTop: '1px',
-              }"></div>
-            </a-descriptions-item>
-          </a-descriptions>
-          <a-space>
-            <a-button type="link" size="large" @click="download"/>
-            <a-button type="link" size="large" @click="download">
-              <template #icon>
-                <CloudDownloadOutlined />
-              </template>
-              下载
-            </a-button>
-            <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank"/>
-            <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
-              <template #icon>
-                <GithubOutlined />
-              </template>
-              赞助
-            </a-button>
-            <a-button type="link" size="large" @click="doShare"/>
-            <a-button type="link" size="large" @click="doShare">
-              <template #icon>
-                <ShareAltOutlined />
-              </template>
-              分享
-            </a-button>
-          </a-space>
-          <div style="margin-top: 28px;"></div>
-          <a-space wrap>
-            <a-button v-if="canEdit" type="default" @click="doEdit">
-              编辑
-              <template #icon>
-                <EditOutlined />
-              </template>
-            </a-button>
-            <a-button v-if="canDelete" danger @click="doDelete"/>
-            <a-button v-if="canDelete" danger @click="doDelete">
-              删除
-              <template #icon>
-                <DeleteOutlined />
-              </template>
-            </a-button>
-          </a-space>
-        </a-card>
+      <a-col :sm="24" :md="8" :lg="8" :xl="8">
+        <div style="margin-top: 50px;">
+          <a-card style="max-height: 100%;">
+            <a-descriptions title="图片信息" :column="1">
+              <a-descriptions-item label="作者">
+                <a-space>
+                  <a-avatar :src="user.userAvatar" size="medium"></a-avatar>
+                  <div>{{ user.userName }}</div>
+                </a-space>
+              </a-descriptions-item>
+              <a-descriptions-item label="名称">{{ pictureVO.name }}</a-descriptions-item>
+              <a-descriptions-item label="简介">{{ pictureVO.introduction || '暂无简介' }}</a-descriptions-item>
+              <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
+              <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
+              <a-descriptions-item label="大小">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
+              <a-descriptions-item label="分辨率">{{ pictureVO.picWidth + ' x ' + pictureVO.picHeight
+              }}</a-descriptions-item>
+              <a-descriptions-item label="比例">{{ pictureVO.picScale }}</a-descriptions-item>
+              <a-descriptions-item label="分类"><a-tag color="pink" :bordered="false">
+                  {{ pictureVO.category || '默认' }}
+                </a-tag></a-descriptions-item>
+              <a-descriptions-item label="标签">
+                <a-tag v-for="tag in (pictureVO.tags || ['暂无'])" color="cyan" :bordered="false">
+                  {{ tag }}
+                </a-tag>
+              </a-descriptions-item>
+              <a-descriptions-item label="主色调" v-if="pictureVO.picColor">
+                <div :style="{
+                  backgroundColor: pictureVO.picColor,
+                  width: '20px',
+                  height: '20px',
+                  marginTop: '1px',
+                }"></div>
+              </a-descriptions-item>
+            </a-descriptions>
+            <a-space>
+              <a-button type="link" size="large" @click="download">
+                <template #icon>
+                  <CloudDownloadOutlined />
+                </template>
+                下载
+              </a-button>
+              <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
+                <template #icon>
+                  <GithubOutlined />
+                </template>
+                赞助
+              </a-button>
+              <a-button type="link" size="large" @click="doShare">
+                <template #icon>
+                  <ShareAltOutlined />
+                </template>
+                分享
+              </a-button>
+            </a-space>
+            <div style="margin-top: 28px;"></div>
+            <a-space wrap>
+              <a-button v-if="canEdit" type="default" @click="doEdit">
+                编辑
+                <template #icon>
+                  <EditOutlined />
+                </template>
+              </a-button>
+              <a-button v-if="canDelete" danger @click="doDelete">
+                删除
+                <template #icon>
+                  <DeleteOutlined />
+                </template>
+              </a-button>
+            </a-space>
+            <a-typography-paragraph>
+              <div class="art-deco-card-light">
+                <div class="art-deco-content">
+                  <div class="art-deco-title">
+                    <span class="art-deco-emoji">🎨</span>
+                    <span>视觉艺术馆</span>
+                  </div>
+                  <div class="art-deco-subtitle">
+                    AI智能视觉识别 | 高清艺术画廊 | 创意无限分享
+                  </div>
+                  <div class="art-deco-tagline">
+                    精致图像管理，让艺术触手可及
+                  </div>
+                </div>
+                <div class="art-deco-decoration">
+                  <div class="art-deco-pattern"></div>
+                  <div class="art-deco-border"></div>
+                </div>
+              </div>
+              <div class="art-deco-credit">
+                <a href="https://github.com/wudirr" target="_blank" class="art-deco-link">创意设计师</a>
+              </div>
+            </a-typography-paragraph>
+          </a-card>
+        </div>
       </a-col>
     </a-row>
     <ShareModal :picture-url="currentUrl" ref="shareModalRef" />
     <div style="margin-top: 16px; font-size: 22px;" v-if="similarPictureList.length >= 1">
       <h3>猜您喜欢:</h3>
     </div>
-    <a-list :grid="{ gutter: 16, xs: 2, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4, xxxl: 3 }" :data-source="similarPictureList" v-if="similarPictureList.length >= 1"
-      :loading="loading">
+    <a-list :grid="{ gutter: 16, xs: 2, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4, xxxl: 3 }" :data-source="similarPictureList"
+      v-if="similarPictureList.length >= 1" :loading="loading">
       <template #renderItem="{ item }">
         <a-list-item>
           <a-card hoverable style="width: 600px" class="responsive-card tag-hover-card">
@@ -237,6 +260,47 @@ const goToDetail = (id) => {
 </script>
 
 <style scoped>
+/* 卡片样式 */
+
+/* 毛玻璃效果容器 */
+.glass-container {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.glass-container:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 升级提示文本样式 */
+.upgrade-text {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.upgrade-text strong {
+  color: #fff;
+  font-weight: 500;
+}
+
+.upgrade-text a {
+  color: #fff;
+  text-decoration: underline;
+  transition: color 0.3s ease;
+}
+
+.upgrade-text a:hover {
+  color: #e6f7ff;
+}
+
 /* 卡片样式 */
 .responsive-card {
   width: 100%;
@@ -481,5 +545,167 @@ const goToDetail = (id) => {
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
+}
+
+.art-deco-card-light {
+  position: relative;
+  margin-top: 24px;
+  padding: 28px;
+  background: linear-gradient(145deg, #f5f5f0, #e8e8dc);
+  border-radius: 16px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.art-deco-card-light:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.art-deco-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.art-deco-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.06) 0%, transparent 50%);
+  opacity: 0.6;
+}
+
+.art-deco-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.art-deco-content {
+  position: relative;
+  z-index: 1;
+  color: #333;
+}
+
+.art-deco-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.art-deco-emoji {
+  font-size: 28px;
+  animation: artDecoBounce 3s ease-in-out infinite;
+}
+
+@keyframes artDecoBounce {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.art-deco-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  opacity: 0.8;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.art-deco-tagline {
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  opacity: 0.75;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.art-deco-credit {
+  margin-top: 16px;
+  font-size: 11px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.art-deco-link {
+  color: #f1dc95;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  transition: all 0.3s ease;
+}
+
+.art-deco-link:hover {
+  background: rgba(212, 175, 55, 0.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(212, 175, 55, 0.15);
+}
+
+/* 装饰性几何图案 - 浅色版本 */
+.art-deco-card-light::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 120px;
+  height: 120px;
+  background:
+    radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%),
+    linear-gradient(45deg, transparent 48%, rgba(212, 175, 55, 0.05) 50%, transparent 52%);
+  border-radius: 50%;
+  opacity: 0.6;
+  transform: rotate(15deg);
+}
+
+.art-deco-card-light::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -30px;
+  width: 100px;
+  height: 100px;
+  background:
+    linear-gradient(135deg, transparent 40%, rgba(212, 175, 55, 0.04) 50%, transparent 60%),
+    radial-gradient(circle, rgba(212, 175, 55, 0.06) 0%, transparent 60%);
+  opacity: 0.5;
+  transform: rotate(-10deg);
 }
 </style>

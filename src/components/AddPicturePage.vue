@@ -1,6 +1,6 @@
 <template>
     <div id="addPicturePage">
-        <ImageCropper :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="cropperModalRef" />
+        <ImageCropper :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="cropperModalRef" :space="space" />
         <PictureOutPaintingModal :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="outPaintingRef" />
         <div class="page-header">
             <div class="header-content">
@@ -148,14 +148,14 @@ const activeKey = ref('file');
 const url = ref('');
 const spaceName = ref('')
 const spaceId = ref(route.query.spaceId);
-const pictureId = ref(route.query.id)
+const pictureId = ref(route.query.id);
+const space = ref({});
 onMounted(async () => {
     if (pictureId.value) {
         const res = await request.get('/api/picture/get/id', { id: pictureId.value });
         if (res.code === 200) {
             picture.value = res.data;
             formData.value = res.data;
-            console.log(formData.value);
             title.value = '修改图片'
         } else {
             message.error('查询失败')
@@ -165,13 +165,13 @@ onMounted(async () => {
         const res = await request.get('/api/space/get/id', { id: spaceId.value });
         if (res?.code === 200) {
             spaceName.value = res.data.name;
+            space.value = res.data;
         } else {
             message.error(`查询空间失败${res.message}`)
         }
     }
     const res = await request.get('/api/picture/get/recommend')
     if (res.code === 200) {
-        console.log(res.data.categories)
         const categories = res.data.categories;
         const tags = res.data.tags;
         categories.forEach((category) => {

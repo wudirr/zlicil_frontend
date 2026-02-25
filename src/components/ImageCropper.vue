@@ -7,15 +7,24 @@
                     output-type="png" :info="true" :full="false" :can-move="true" :can-move-box="true"
                     :fixed-box="false" :auto-crop="true" :center-box="true"></vue-cropper>
             </div>
+            <!-- 团队编辑按钮 -->
+            <div style="margin-top: 10px; text-align: center;" v-if="props.space?.spaceType && props.space?.spaceType === SPACE_TYPE_ENUM.TEAM">
+                <a-space>
+                    <a-button type="primary" v-if="canEnterEdit" @click="enterEdit">加入编辑</a-button>
+                    <a-button type="primary" v-if="canExitEdit" @click="closeEdit">退出编辑</a-button>
+                    <a-button type="primary" v-if="editUser?.id" disabled>{{ editUser.userName }}正在编辑</a-button>
+                </a-space>
+
+            </div>
             <!-- 裁剪按钮 -->
             <div class="test-button" style="margin-top: 15px; text-align: center;">
                 <a-space>
-                    <a-button type="primary" ghost @click="changeScale(1)">放大</a-button>
-                    <a-button type="primary" ghost @click="changeScale(-1)">缩小</a-button>
-                    <a-button type="primary" ghost @click="rotateLeft">左旋</a-button>
-                    <a-button type="primary" ghost @click="rotateRight">右旋</a-button>
-                    <a-button type="primary" ghost button @click="refreshCrop">重置</a-button>
-                    <a-button type="primary" ghost @click="finish('blob')">查看</a-button>
+                    <a-button type="primary" ghost @click="changeScale(1)" :disabled="!canEdit">放大</a-button>
+                    <a-button type="primary" ghost @click="changeScale(-1)" :disabled="!canEdit">缩小</a-button>
+                    <a-button type="primary" ghost @click="rotateLeft" :disabled="!canEdit">左旋</a-button>
+                    <a-button type="primary" ghost @click="rotateRight" :disabled="!canEdit">右旋</a-button>
+                    <a-button type="primary" ghost button @click="refreshCrop" :disabled="!canEdit">重置</a-button>
+                    <a-button type="primary" ghost @click="finish('blob')" :disabled="!canEdit">查看</a-button>
                 </a-space>
             </div>
             <div style="margin-top: 20px; text-align: center;">
@@ -30,13 +39,20 @@
     </a-modal>
 </template>
 <script setup>
+import { PICTURE_EDIT_ACTION_ENUM, PICTURE_EDIT_MESSAGE_TYPE_ENUM } from '@/common/PictureEditEnum';
+import PictureEditWebSocket from '@/common/PictureEditWebSocket';
 import request from '@/common/request';
+import { SPACE_TYPE_ENUM } from '@/common/SpaceTypeEnum';
+import { useUserLoginStore } from '@/stores/userLogin';
 import { message } from 'ant-design-vue';
-import { ref } from 'vue';
-const cropperRef = ref();
-const visible = ref(false)
+import { computed, onUnmounted, ref, watch, watchEffect } from 'vue';
 const props = defineProps({
     picture: {
+        type: Object,
+        default: () => { },
+        required: true
+    },
+    space: {
         type: Object,
         default: () => { },
         required: true
@@ -53,16 +69,116 @@ const props = defineProps({
         required: true,
     },
 })
+const loginUser = useUserLoginStore().loginUser;
+const editUser = ref();
+const canEdit = computed(() => {
+    if(props.space?.spaceType && props.space?.spaceType === SPACE_TYPE_ENUM.TEAM){
+        return loginUser.id === editUser.value?.id;
+    }
+    return true;
+})
+const canEnterEdit = computed(() => {
+    return !editUser.value?.id;
+})
+const canExitEdit = computed(() => {
+    return loginUser.id === editUser.value?.id;
+})
+const pictureId = ref('');
+watch(() => props.picture, () => {
+    pictureId.value = props.picture.id;
+})
+const cropperRef = ref();
+let pictureEditWebSocket = null;
+//初始化websocket连接
+const initWebSocket = () => {
+    if(!props.space?.spaceType || props.space?.spaceType !== SPACE_TYPE_ENUM.TEAM){
+        //如果不是团队空间不发送连接
+        return;
+    }
+    if (!pictureId.value || !visible.value) {
+        return;
+    }
+    //防止之前没有释放连接
+    if (pictureEditWebSocket) {
+        pictureEditWebSocket.disConnect();
+    }
+    pictureEditWebSocket = new PictureEditWebSocket(props.picture.id)
+    //绑定加入编辑页面事件
+    pictureEditWebSocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.INFO, (msg) => {
+        const editMessage = msg.message;
+        editUser.value = msg.userVO || undefined;
+        message.info(editMessage);
+    })
+    pictureEditWebSocket.connect();
+    //绑定加入编辑事件
+    pictureEditWebSocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.ENTER_EDIT, (msg) => {
+        const editMessage = msg.message;
+        editUser.value = msg.userVO || undefined;
+        message.info(editMessage);
+    })
+    //绑定编辑动作事件
+    pictureEditWebSocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION, (msg) => {
+        const editAction = msg.editAction;
+        const editMessage = msg.message;
+        switch (editAction) {
+            case PICTURE_EDIT_ACTION_ENUM.ZOOM_IN:
+                //执行图片放大函数
+                cropperRef.value?.changeScale(1);
+                break;
+            case PICTURE_EDIT_ACTION_ENUM.ZOOM_OUT:
+                //执行图片缩小函数
+                cropperRef.value?.changeScale(-1);
+                break;
+            case PICTURE_EDIT_ACTION_ENUM.ROTATE_LEFT:
+                //执行图片左旋操作
+                cropperRef.value?.rotateLeft();
+                break;
+            case PICTURE_EDIT_ACTION_ENUM.ROTATE_RIGHT:
+                //执行图片右旋操作
+                cropperRef.value?.rotateRight();
+                break;
+            case PICTURE_EDIT_ACTION_ENUM.PICTURE_RESET:
+                //执行图片重置操作
+                cropperRef.value?.refresh();
+                break;
+        }
+    })
+    //绑定退出编辑事件
+    pictureEditWebSocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EXIT_EDIT, (msg) => {
+        const editMessage = msg.message;
+        message.info(editMessage);
+        editUser.value = undefined;
+    })
+    //绑定发生错误事件
+    pictureEditWebSocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.ERROR, (msg) => {
+        const editMessage = msg.message;
+        message.info(editMessage);
+    })
+}
+watchEffect(() => {
+    initWebSocket();
+})
+onUnmounted(() => {
+    editUser.value = undefined;
+    if (pictureEditWebSocket) {
+        pictureEditWebSocket.disConnect();
+    }
+})
+const visible = ref(false)
 const openModal = () => {
     visible.value = true;
 }
 const closeModal = () => {
+    editUser.value = undefined;
+    if (pictureEditWebSocket) {
+        //关闭websocket连接
+        pictureEditWebSocket.disConnect();
+    }
     visible.value = false;
 }
 const onSubmit = () => {
     cropperRef.value?.getCropBlob(blob => {
         // do something
-        console.log(blob);
         //将blob文件转化成标准的file文件
         const file = new File([blob], props.picture?.name + '.png', {
             type: blob.type,
@@ -72,13 +188,36 @@ const onSubmit = () => {
         uploadPicture({ file })
     })
 }
+const enterEdit = () => {
+    //加入编辑
+    if (pictureEditWebSocket) {
+        pictureEditWebSocket.sendMessage({
+            type: PICTURE_EDIT_MESSAGE_TYPE_ENUM.ENTER_EDIT,
+        })
+    }
+}
+const closeEdit = () => {
+    //退出编辑
+    if (pictureEditWebSocket) {
+        pictureEditWebSocket.sendMessage({
+            type: PICTURE_EDIT_MESSAGE_TYPE_ENUM.EXIT_EDIT,
+        })
+    }
+}
+const editAction = (type,action) => {
+    if (pictureEditWebSocket) {
+        pictureEditWebSocket.sendMessage({
+            type,
+            editAction: action,
+        })
+    }
+}
 //查看效果图函数
 const model = ref(false);
 const modelSrc = ref('');
 const finish = (type) => {
     if (type === 'blob') {
         cropperRef.value?.getCropBlob((data) => {
-            console.log(data);
             var img = window.URL.createObjectURL(data);
             model.value = true;
             modelSrc.value = img;
@@ -93,6 +232,7 @@ const finish = (type) => {
 //重置图片函数
 const refreshCrop = () => {
     // clear
+    editAction(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION,PICTURE_EDIT_ACTION_ENUM.PICTURE_RESET);
     cropperRef.value?.refresh();
 }
 const uploadPicture = async ({ file }) => {
@@ -123,12 +263,19 @@ defineExpose({
 })
 const changeScale = (num) => {
     num = num || 1;
+    if (num > 0) {
+        editAction(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION,PICTURE_EDIT_ACTION_ENUM.ZOOM_IN)
+    } else {
+        editAction(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION,PICTURE_EDIT_ACTION_ENUM.ZOOM_OUT)
+    }
     cropperRef.value?.changeScale(num);
 }
 const rotateLeft = () => {
+    editAction(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION,PICTURE_EDIT_ACTION_ENUM.ROTATE_LEFT)
     cropperRef.value?.rotateLeft();
 }
 const rotateRight = () => {
+    editAction(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION,PICTURE_EDIT_ACTION_ENUM.ROTATE_RIGHT)
     cropperRef.value?.rotateRight();
 }
 </script>
