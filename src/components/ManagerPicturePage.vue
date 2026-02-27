@@ -1,308 +1,364 @@
 <template>
-    <div id="managerUser" style="max-width: 1920px; margin: 0 auto;">
-        <div>
-            <a-flex justify="space-between" :wrap="true">
-                <h2>图片管理</h2>
-                <a-space :wrap="true">
-                    <a-button type="primary" href="/uploadPicture" target="_blank">+ 创建图片</a-button>
-                    <a-button type="primary" ghost href="/uploadPicture/batch" target="_blank">批量获取图片</a-button>
-                </a-space>
-            </a-flex>
-        </div>
-        <div class="search_form" style="margin-top: 20px; margin-bottom: 20px;">
-            <a-space :wrap="true">
-                <a-input v-model:value="searchParams.id" placeholder="请输入id" style="max-width: 240px"
-                    @press-enter="doSearch" />
-                <span></span>
-                <a-input v-model:value="searchParams.userId" placeholder="请输入用户id" style="max-width: 240px"
-                    @press-enter="doSearch" />
-                <span></span>
-                <a-input v-model:value="searchParams.searchText" placeholder="请输入关键词" style="max-width: 240px"
-                    @press-enter="doSearch" />
-                <a-select v-model:value="searchParams.reviewStatus" :options="PIC_REVIEW_STATUS_OPTIONS"
-                    placeholder="请输入审核状态" style="min-width: 180px" allow-clear />
-                <a-button type="primary" @click="doSearch">搜索</a-button>
-            </a-space>
-        </div>
-        <div style="margin-bottom: 16px;" class="table-container">
-            <a-table :columns="columns" :data-source="data" :pagination="pagination" @change="doChange"
-                :scroll="{ x: 1500 }">
-                <template #bodyCell="{ column, record }">
-                    <template v-if="column.key === 'name'">
-                        <a-tooltip placement="leftTop">
-                            <template #title>{{ record.name }}</template>
-                            {{ record.name }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'introduction'">
-                        <a-tooltip>
-                            <template #title>{{ record.introduction || '暂无描述' }}</template>
-                            {{ record.introduction || '暂无描述' }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'id'">
-                        <a-tooltip>
-                            <template #title>{{ record.id }}</template>
-                            {{ record.id }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'userId'">
-                        <a-tooltip>
-                            <template #title>{{ record.user.id }}</template>
-                            {{ record.user.id }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'url'">
-                        <a-image :src="record.url" style="width: 64px;">
-                        </a-image>
-                    </template>
-                    <template v-else-if="column.key === 'category'">
-                        <a-space>
-                            <a-tag color="blue">
-                                {{ record.category || '默认' }}
-                            </a-tag>
-                        </a-space>
-                    </template>
-                    <template v-else-if="column.key === 'tags'">
-                        <a-space :wrap="true">
-                            <a-tag color="green" v-for="tag in (record.tags || ['默认'])">
-                                {{ tag }}
-                            </a-tag>
-                        </a-space>
-                    </template>
-                    <template v-else-if="column.key === 'message'">
-                        <div>分辨率: {{ record.picWidth + ' x ' + record.picHeight }}</div>
-                        <div>大小: {{ formatSize(record.picSize) }}</div>
-                        <div>格式: {{ record.picFormat }}</div>
-                    </template>
-                    <template v-else-if="column.key === 'reviewMessage'">
-                        状态: <a-tag v-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[1]"
-                            color="green">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
-                        <a-tag v-else-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[0]"
-                            color="yellow">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
-                        <a-tag v-else-if="PIC_REVIEW_STATUS_MAP[record.reviewStatus] === PIC_REVIEW_STATUS_MAP[2]"
-                            color="red">{{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}</a-tag>
-                        <div style="margin-top: 5px;"></div>
-                        <div>描述: {{ record.reviewMessage }}</div>
-                        <span>审核人id: {{ record.reviewerId }}</span>
-                    </template>
-                    <template v-else-if="column.key === 'editTime'">
-                        <a-tooltip>
-                            <template #title>{{ record.editTime }}</template>
-                            {{ record.editTime }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'createTime'">
-                        <a-tooltip>
-                            <template #title>{{ record.createTime }}</template>
-                            {{ record.createTime }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'reviewTime'">
-                        <a-tooltip>
-                            <template #title>{{ record.reviewTime }}</template>
-                            {{ record.reviewTime }}
-                        </a-tooltip>
-                    </template>
-                    <template v-else-if="column.key === 'action'">
-                        <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.PASS)"
-                            v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS">
-                            通过
-                        </a-button>
-                        <a-button type="link" ghost @click="doReview(record.id, PIC_REVIEW_STATUS_ENUM.REJECT)"
-                            v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT">
-                            拒绝
-                        </a-button>
-                        <a-button type="primary" danger ghost @click="doDelete(record.id)">
-                            删除
-                        </a-button>
-                    </template>
-                </template>
-            </a-table>
-        </div>
+  <div id="managerUser">
+    <div class="page-header">
+      <h2 class="page-title">图片管理</h2>
+      <div class="header-actions">
+        <AppButton type="primary" href="/uploadPicture" target="_blank">
+          + 创建图片
+        </AppButton>
+        <AppButton type="secondary" href="/uploadPicture/batch" target="_blank">
+          批量获取图片
+        </AppButton>
+      </div>
     </div>
-
+    
+    <div class="search-panel">
+      <div class="search-row">
+        <AppInput v-model="searchParams.id" placeholder="请输入ID" />
+        <AppInput v-model="searchParams.userId" placeholder="请输入用户ID" />
+        <AppInput v-model="searchParams.searchText" placeholder="请输入关键词" />
+        <AppSelect
+          v-model="searchParams.reviewStatus"
+          :options="reviewStatusOptions"
+          placeholder="审核状态"
+          clearable
+        />
+      </div>
+      <div class="search-row">
+        <AppButton type="primary" @click="handleSearch">搜索</AppButton>
+        <AppButton type="secondary" @click="handleReset">重置</AppButton>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <AppTable :columns="columns" :data="data" :loading="loading" @row-click="handleRowClick">
+        <template #name="{ record }">
+          <span class="cell-name">{{ record.name }}</span>
+        </template>
+        
+        <template #introduction="{ record }">
+          <span class="cell-intro">{{ record.introduction || '暂无描述' }}</span>
+        </template>
+        
+        <template #userId="{ record }">
+          <span class="cell-id">{{ record.user?.id }}</span>
+        </template>
+        
+        <template #url="{ record }">
+          <div class="image-cell">
+            <img :src="record.url" alt="" />
+          </div>
+        </template>
+        
+        <template #category="{ record }">
+          <AppTag type="info">{{ record.category || '默认' }}</AppTag>
+        </template>
+        
+        <template #tags="{ record }">
+          <div class="tags-cell">
+            <AppTag v-for="tag in (record.tags || []).slice(0, 3)" :key="tag" size="small">
+              {{ tag }}
+            </AppTag>
+          </div>
+        </template>
+        
+        <template #message="{ record }">
+          <div class="info-cell">
+            <span>分辨率: {{ record.picWidth }} × {{ record.picHeight }}</span>
+            <span>大小: {{ formatSize(record.picSize) }}</span>
+            <span>格式: {{ record.picFormat }}</span>
+          </div>
+        </template>
+        
+        <template #reviewMessage="{ record }">
+          <div class="review-cell">
+            <AppTag :type="getReviewStatusType(record.reviewStatus)">
+              {{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}
+            </AppTag>
+            <p v-if="record.reviewMessage" class="review-msg">描述: {{ record.reviewMessage }}</p>
+            <span class="reviewer-id">审核人ID: {{ record.reviewerId || '-' }}</span>
+          </div>
+        </template>
+        
+        <template #action="{ record }">
+          <div class="action-cell">
+            <AppButton 
+              v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS"
+              size="small" 
+              @click.stop="handleReview(record.id, PIC_REVIEW_STATUS_ENUM.PASS)"
+            >
+              通过
+            </AppButton>
+            <AppButton 
+              v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.REJECT"
+              size="small" 
+              type="danger"
+              @click.stop="handleReview(record.id, PIC_REVIEW_STATUS_ENUM.REJECT)"
+            >
+              拒绝
+            </AppButton>
+            <AppButton 
+              size="small" 
+              type="danger"
+              @click.stop="handleDelete(record.id)"
+            >
+              删除
+            </AppButton>
+          </div>
+        </template>
+      </AppTable>
+      
+      <AppPagination
+        :current="searchParams.current"
+        :pageSize="searchParams.pageSize"
+        :total="total"
+        @change="handlePageChange"
+      />
+    </div>
+  </div>
 </template>
-<script setup>
-import request from '@/common/request';
-import { message } from 'ant-design-vue';
-import { computed, onMounted, reactive, ref } from 'vue';
-import { formatSize } from '@/common/formatUtil';
-import { PIC_REVIEW_STATUS_MAP, PIC_REVIEW_STATUS_ENUM, PIC_REVIEW_STATUS_OPTIONS } from '@/common/reviewStatus';
-const columns = [
-    {
-        title: 'id',
-        dataIndex: 'id',
-        key: 'id',
-        ellipsis: true,
-    },
-    {
-        title: '用户id',
-        dataIndex: 'userId',
-        key: 'userId',
-        ellipsis: true,
-    },
-    {
-        title: '名称',
-        dataIndex: 'name',
-        key: 'name',
-        ellipsis: true,
-    },
-    {
-        title: '简述',
-        dataIndex: 'introduction',
-        key: 'introduction',
-    },
-    {
-        title: '图片',
-        dataIndex: 'url',
-        key: 'url',
-    },
-    {
-        title: '分类',
-        key: 'category',
-        dataIndex: 'category',
-    },
-    {
-        title: '标签',
-        key: 'tags',
-        dataIndex: 'tags',
-        width: 200,
-    },
-    {
-        title: '图片信息',
-        key: 'message',
-        dataIndex: 'message',
-        width: 156,
-    },
-    {
-        title: '审核信息',
-        key: 'reviewMessage',
-        dataIndex: 'reviewMessage',
-        width: 200,
-    },
-    {
-        title: '编辑时间',
-        key: 'editTime',
-        dataIndex: 'editTime',
-        width: 110,
-    },
-    {
-        title: '创建时间',
-        key: 'createTime',
-        dataIndex: 'createTime',
-        width: 110,
-    },
-    {
-        title: '审核时间',
-        key: 'reviewTime',
-        dataIndex: 'reviewTime',
-        width: 110,
-    },
-    {
-        title: 'Action',
-        key: 'action',
-    },
-];
-const data = ref([
 
-]);
-const searchParams = ref({
-    "category": "",
-    "current": 1,
-    "id": '',
-    "pageSize": 8,
-    "searchText": "",
-    "sortField": "editTime",
-    "sortOrder": "descend",
-    "tags": [],
-    "userId": '',
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import request from '@/common/request'
+import { formatSize } from '@/common/formatUtil'
+import { PIC_REVIEW_STATUS_MAP, PIC_REVIEW_STATUS_ENUM, PIC_REVIEW_STATUS_OPTIONS } from '@/common/reviewStatus'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppInput from '@/components/ui/AppInput.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import AppTable from '@/components/ui/AppTable.vue'
+import AppTag from '@/components/ui/AppTag.vue'
+import AppPagination from '@/components/ui/AppPagination.vue'
+
+const columns = [
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
+  { title: '用户ID', dataIndex: 'userId', key: 'userId', width: 100 },
+  { title: '名称', dataIndex: 'name', key: 'name', width: 150 },
+  { title: '简介', dataIndex: 'introduction', key: 'introduction', width: 150 },
+  { title: '图片', dataIndex: 'url', key: 'url', width: 100 },
+  { title: '分类', dataIndex: 'category', key: 'category', width: 100 },
+  { title: '标签', dataIndex: 'tags', key: 'tags', width: 200 },
+  { title: '图片信息', dataIndex: 'message', key: 'message', width: 180 },
+  { title: '审核信息', dataIndex: 'reviewMessage', key: 'reviewMessage', width: 200 },
+  { title: '编辑时间', dataIndex: 'editTime', key: 'editTime', width: 120 },
+  { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 120 },
+  { title: '审核时间', dataIndex: 'reviewTime', key: 'reviewTime', width: 120 },
+  { title: '操作', key: 'action', width: 200 }
+]
+
+const reviewStatusOptions = PIC_REVIEW_STATUS_OPTIONS
+
+const data = ref([])
+const total = ref(0)
+const loading = ref(false)
+
+const searchParams = reactive({
+  category: '',
+  current: 1,
+  id: '',
+  pageSize: 10,
+  searchText: '',
+  sortField: 'editTime',
+  sortOrder: 'descend',
+  tags: [],
+  userId: ''
 })
-const pagination = computed(() => {
-    return {
-        current: searchParams.value.current,
-        total: total.value,
-        pageSize: searchParams.value.pageSize,
-        'show-size-changer': false,
-        showTotal: (total) => `共${total}条`
-    }
-})
-const total = ref();
-onMounted(async () => {
-    loadData();
-})
+
+const getReviewStatusType = (status) => {
+  if (status === PIC_REVIEW_STATUS_ENUM.PASS) return 'success'
+  if (status === PIC_REVIEW_STATUS_ENUM.REJECT) return 'danger'
+  return 'warning'
+}
+
 const loadData = async () => {
-    const res = await request.post('/api/picture/get/list', searchParams.value)
-    if (res.code === 200) {
-        message.success('查询成功');
-        data.value = res.data.records;
-        total.value = res.data.total;
-        res.data.records.forEach((item) => {
-            console.log(item.tags || '空');
-        })
-    } else {
-        message.error('查询失败')
+  loading.value = true
+  try {
+    const res = await request.post('/api/picture/get/list', searchParams)
+    if (res?.code === 200) {
+      data.value = res.data.records || []
+      total.value = res.data.total || 0
     }
+  } finally {
+    loading.value = false
+  }
 }
-const doDelete = async (id) => {
-    if (data.value.length === 1) {
-        const res = await request.post('/api/picture/delete', { id })
-        if (res.code === 200) {
-            message.success('删除成功');
-            const current = searchParams.value.current;
-            searchParams.value.current = current - 1;
-            loadData();
-        } else {
-            message.error('删除失败')
-        }
-    } else {
-        const res = await request.post('/api/picture/delete', { id })
-        if (res.code === 200) {
-            message.success('删除成功');
-            loadData();
-        } else {
-            message.error('删除失败')
-        }
+
+const handleSearch = () => {
+  searchParams.current = 1
+  loadData()
+}
+
+const handleReset = () => {
+  searchParams.id = ''
+  searchParams.userId = ''
+  searchParams.searchText = ''
+  searchParams.reviewStatus = undefined
+  searchParams.current = 1
+  loadData()
+}
+
+const handlePageChange = (page, pageSize) => {
+  searchParams.current = page
+  searchParams.pageSize = pageSize
+  loadData()
+}
+
+const handleReview = async (id, reviewStatus, reviewMessage = '') => {
+  const res = await request.post('/api/picture/review', {
+    id,
+    reviewStatus,
+    reviewMessage
+  })
+  
+  if (res?.code === 200) {
+    loadData()
+  }
+}
+
+const handleDelete = async (id) => {
+  if (confirm('确定要删除这张图片吗？')) {
+    const res = await request.post('/api/picture/delete', { id })
+    if (res?.code === 200) {
+      loadData()
     }
+  }
 }
-const doReview = async (id, reviewStatus, reviewMessage = '') => {
-    if (data.value.length === 1) {
-        const res = await request.post('/api/picture/review', {
-            id: id,
-            reviewStatus: reviewStatus,
-            reviewMessage: reviewMessage
-        })
-        if (res?.code === 200) {
-            message.success('审核成功');
-            const current = searchParams.value.current;
-            searchParams.value.current = current - 1;
-            loadData();
-        } else {
-            message.error(`审核失败:${res?.message}`)
-        }
-    } else {
-        const res = await request.post('/api/picture/review', {
-            id: id,
-            reviewStatus: reviewStatus,
-            reviewMessage: reviewMessage
-        })
-        if (res?.code === 200) {
-            message.success('审核成功');
-            loadData();
-        } else {
-            message.error(`审核失败:${res?.message}`)
-        }
-    }
+
+const handleRowClick = (record) => {
+  window.open(`/picture/${record.id}`, '_blank')
 }
-const doChange = (pagination) => {
-    searchParams.value.current = pagination.current;
-    searchParams.value.pageSize = pagination.pageSize;
-    loadData();
-}
-const doSearch = () => {
-    searchParams.value.current = 1;
-    loadData();
-}
+
+onMounted(() => {
+  loadData()
+})
 </script>
 
-<style scoped></style>
+<style scoped>
+#managerUser {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.search-panel {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search-row > * {
+  flex: 1;
+  min-width: 160px;
+}
+
+.table-container {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  overflow-x: auto;
+}
+
+.cell-name, .cell-intro, .cell-id {
+  display: block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-cell {
+  width: 64px;
+  height: 48px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.image-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tags-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.info-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.review-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-msg {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.reviewer-id {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.action-cell {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .search-row {
+    flex-direction: column;
+  }
+  
+  .search-row > * {
+    width: 100%;
+  }
+}
+</style>

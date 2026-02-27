@@ -1,159 +1,146 @@
 <template>
-    <div id="userLayOut">
-        <a-layout>
-            <a-layout-header class="header">
-                <!-- <GlobalHeader /> -->
-                <a-space>
-                    <img src="../assets/logo.png" class="img">
-                    <div>
-                        <h1>zelin智能云图库</h1>
-                    </div>
-                </a-space>
-            </a-layout-header>
-            <a-layout-content class='content' :style="{ backgroundImage: backgroundImage }">
-                <div class="content-mask">
-                    <div class="content-inner">
-                        <router-view />
-                    </div>
-                </div>
-            </a-layout-content>
-            <a-layout-footer class="footer">
-                <a href="https://github.com/wudirr" class="astyle"><span style="color:deepskyblue">zelin出版社</span></a>
-            </a-layout-footer>
-        </a-layout>
-    </div>
+  <div id="userLayOut">
+    <header class="layout-header">
+      <div class="header-container">
+        <router-link to="/" class="brand">
+          <div class="brand-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <span class="brand-text">zelin智能云图库</span>
+        </router-link>
+      </div>
+    </header>
+    
+    <main class="layout-content">
+      <div class="content-wrapper">
+        <router-view />
+      </div>
+    </main>
+    
+    <footer class="layout-footer">
+      <a href="https://github.com/wudirr" class="footer-link">zelin出版社</a>
+    </footer>
+  </div>
 </template>
+
 <script setup>
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
-import userLoginBg from '@/assets/userLogin.png';
-import userRegisterBg from '@/assets/userRegister.png';
-
-const route = useRoute();
-
-// 根据当前路由动态设置背景图片
-const backgroundImage = computed(() => {
-    const path = route.path;
-    if (path.includes('/register')) {
-        return `url(${userRegisterBg})`;
-    } else if (path.includes('/login')) {
-        return `url(${userLoginBg})`;
-    }
-    return `url(${userLoginBg})`; // 默认使用登录页背景
-});
 </script>
+
 <style scoped>
 #userLayOut {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  overflow: hidden;
 }
 
-#userLayOut :deep(.arco-layout) {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
+.layout-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
 }
 
-#userLayOut .header {
-    margin-bottom: 0;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px;
 }
 
-#userLayOut .img {
-    width: 64px;
-    height: 64px;
-    margin-right: 16px;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
 }
 
-#userLayOut .header h1 {
-    margin: 0;
-    font-size: 32px;
-    font-weight: 700;
-    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: 12px;
+  color: white;
+  box-shadow: 0 4px 16px rgba(225, 112, 85, 0.25);
 }
 
-.content {
-    margin-bottom: 0;
-    flex: 1;
-    position: relative;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    overflow: hidden;
+.brand-text {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
 }
 
-.content-mask {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.55), transparent 55%),
-        radial-gradient(circle at bottom right, rgba(241, 204, 230, 0.55), transparent 55%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 16px;
+.layout-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  overflow: hidden;
 }
 
-.content-inner {
-    width: 100%;
-    max-width: 420px;
-    box-sizing: border-box;
+.content-wrapper {
+  width: 100%;
+  max-width: 600px;
+  animation: fadeIn 0.4s ease;
 }
 
-.footer {
-    background: rgba(241, 240, 240, 0.3);
-    backdrop-filter: blur(10px);
-    padding: 16px;
-    position: relative;
-    text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* 小屏幕适配 */
-@media (max-width: 768px) {
-    .content {
-        background-attachment: scroll;
-        background-size: cover;
-        background-position: center;
-    }
-
-    .footer {
-        background: rgba(241, 240, 240, 0.4);
-    }
+.layout-footer {
+  padding: 20px;
+  text-align: center;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
 }
 
-/* 超小屏幕适配 */
+.footer-link {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-tertiary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--accent-primary);
+}
+
 @media (max-width: 480px) {
-    .content {
-        background-size: cover;
-        background-position: center;
-    }
-}
-
-.astyle {
-    text-decoration: none;
-    color: #666;
-    transition: color 0.3s ease;
-}
-
-.astyle:hover {
-    color: #ff6b9d;
-}
-
-.astyle span {
-    transition: color 0.3s ease;
+  .header-container {
+    padding: 12px 16px;
+  }
+  
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+  }
+  
+  .brand-text {
+    font-size: 18px;
+  }
+  
+  .layout-content {
+    padding: 24px 16px;
+  }
 }
 </style>

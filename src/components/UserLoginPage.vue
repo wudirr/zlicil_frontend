@@ -1,156 +1,531 @@
 <template>
   <div id="userLoginPage" class="auth-wrapper">
+    <AppToast ref="toastRef" />
     <div class="auth-card">
       <div class="auth-header">
-        <div class="auth-logo">云</div>
+        <div class="auth-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
         <div class="auth-title-group">
-          <div class="auth-title">智能云图库</div>
-          <div class="auth-subtitle">欢迎回来，请登录您的企业账号</div>
+          <h1 class="auth-title">欢迎回来</h1>
+          <p class="auth-subtitle">登录您的账号继续</p>
         </div>
       </div>
-      <a-form :model="formState" name="login" autocomplete="off" layout="vertical" @finish="onFinish"
-        @finishFailed="onFinishFailed">
-        <a-form-item label="账号" name="userAccount" :rules="[{ required: true, message: '账号长度 4 - 10 位' }]">
-          <a-input v-model:value="formState.userAccount" placeholder="请输入账号" size="large" />
-        </a-form-item>
-
-        <a-form-item label="密码" name="userPassword" :rules="[{ required: true, message: '密码长度 8 - 16 位' }]">
-          <a-input-password v-model:value="formState.userPassword" placeholder="请输入密码" size="large" />
-        </a-form-item>
-
-        <div class="tips">
-          <span>还没有账号？</span>
-          <RouterLink to="/user/register">立即注册</RouterLink>
+      
+      <form class="auth-form" @submit.prevent="handleSubmit" @keydown.enter="handleSubmit">
+        <div class="form-group">
+          <label class="form-label" for="login-account">账号</label>
+          <div class="input-wrapper" :class="{ 'input-error': accountError }">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input 
+              id="login-account"
+              v-model="formState.userAccount" 
+              type="text" 
+              placeholder="请输入账号 (4-10位)"
+              class="form-input"
+              autocomplete="username"
+              required
+              @input="clearError"
+            />
+          </div>
+          <span v-if="accountError" class="error-message">{{ accountError }}</span>
         </div>
-
-        <a-form-item class="submit-item">
-          <a-button type="primary" html-type="submit" size="large" block>
-            登录
-          </a-button>
-        </a-form-item>
-      </a-form>
+        
+        <div class="form-group">
+          <label class="form-label" for="login-password">密码</label>
+          <div class="input-wrapper" :class="{ 'input-error': passwordError }">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input 
+              id="login-password"
+              v-model="formState.userPassword" 
+              :type="showPassword ? 'text' : 'password'" 
+              placeholder="请输入密码 (8-16位)"
+              class="form-input"
+              autocomplete="current-password"
+              required
+              @input="clearError"
+            />
+            <button type="button" class="toggle-password" @click="showPassword = !showPassword" :aria-label="showPassword ? '隐藏密码' : '显示密码'">
+              <svg v-if="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <span v-if="passwordError" class="error-message">{{ passwordError }}</span>
+        </div>
+        
+        <div class="form-actions">
+          <div class="remember-me">
+            <input type="checkbox" id="remember" class="checkbox" />
+            <label for="remember">记住我</label>
+          </div>
+          <a href="#" class="forgot-link">忘记密码?</a>
+        </div>
+        
+        <button type="submit" class="submit-btn" :disabled="loading">
+          <span v-if="loading" class="loader"></span>
+          <span v-else>登 录</span>
+        </button>
+        
+        <div class="form-tips">
+          <span>还没有账号？</span>
+          <router-link to="/user/register" class="link">立即注册</router-link>
+        </div>
+      </form>
+    </div>
+    
+    <div class="auth-decoration">
+      <div class="decoration-shape shape-1"></div>
+      <div class="decoration-shape shape-2"></div>
+      <div class="decoration-shape shape-3"></div>
     </div>
   </div>
 </template>
+
 <script setup>
-import request from '@/common/request';
-import { useUserLoginStore } from '@/stores/userLogin';
-import { message } from 'ant-design-vue';
-import { reactive } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { ref, reactive } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useUserLoginStore } from '@/stores/userLogin'
+import request from '@/common/request'
+
+const route = useRoute()
+const router = useRouter()
+const userStore = useUserLoginStore()
+const toastRef = ref(null)
+
 const formState = reactive({
   userAccount: '',
-  userPassword: '',
-});
-const route = useRoute();
-const router = useRouter();
-const onFinish = async values => {
-  if (formState.userAccount.length < 4 || formState.userAccount.length > 10) {
-    message.error('账号不符合要求')
-    return;
+  userPassword: ''
+})
+
+const loading = ref(false)
+const showPassword = ref(false)
+const accountError = ref('')
+const passwordError = ref('')
+
+const clearError = () => {
+  accountError.value = ''
+  passwordError.value = ''
+}
+
+const showToast = (message, type = 'error') => {
+  toastRef.value?.show(message, type)
+}
+
+const handleSubmit = async () => {
+  const { userAccount, userPassword } = formState
+  
+  if (userAccount.length < 4 || userAccount.length > 10) {
+    accountError.value = '账号长度需为 4-10 位'
+    showToast('账号不符合要求 (4-10位)')
+    return
   }
-  if (formState.userPassword.length < 8 || formState.userPassword.length > 16) {
-    message.error('密码不符合要求')
-    return;
+  
+  if (userPassword.length < 8 || userPassword.length > 16) {
+    passwordError.value = '密码长度需为 8-16 位'
+    showToast('密码不符合要求 (8-16位)')
+    return
   }
-  const res = await request.post('/api/user/login', values);
-  if (res?.code === 200) {
-    message.success('登陆成功');
-    useUserLoginStore().getUser();
-    const direct = route.query.direct;
-    router.replace({
-      path: direct ?? '/'
-    })
-  } else {
-    message.error(`登陆失败:${res.message}`)
+  
+  loading.value = true
+  
+  try {
+    const res = await request.post('/api/user/login', formState)
+    
+    if (res?.code === 200) {
+      await userStore.getUser()
+      const direct = route.query.direct
+      router.replace({ path: direct ?? '/' })
+    } else {
+      showToast(`登陆失败: ${res?.message || '未知错误'}`)
+    }
+  } finally {
+    loading.value = false
   }
-};
-const onFinishFailed = errorInfo => {
-  message.error('用户名或者密码错误')
-};
+}
 </script>
 
 <style scoped>
 .auth-wrapper {
-  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.decoration-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+}
+
+.shape-1 {
+  width: 500px;
+  height: 500px;
+  background: var(--accent-primary);
+  opacity: 0.08;
+  top: -200px;
+  right: -150px;
+  animation: float 20s ease-in-out infinite;
+}
+
+.shape-2 {
+  width: 400px;
+  height: 400px;
+  background: var(--accent-secondary);
+  opacity: 0.06;
+  bottom: -150px;
+  left: -100px;
+  animation: float 25s ease-in-out infinite reverse;
+}
+
+.shape-3 {
+  width: 300px;
+  height: 300px;
+  background: var(--accent-tertiary);
+  opacity: 0.05;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 15s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, 30px); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decoration-shape,
+  .auth-card,
+  .input-wrapper,
+  .submit-btn,
+  .toggle-password,
+  .link,
+  .forgot-link {
+    animation: none;
+    transition: none;
+  }
 }
 
 .auth-card {
   width: 100%;
-  padding: 32px 32px 28px;
-  border-radius: 20px;
-  background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.78),
-      rgba(255, 255, 255, 0.32));
-  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-sizing: border-box;
+  max-width: 480px;
+  padding: 48px 44px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  position: relative;
+  z-index: 1;
+  animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .auth-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  margin-bottom: 28px;
+  gap: 20px;
+  margin-bottom: 40px;
+  text-align: center;
 }
 
 .auth-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #7dd3fc, #a855f7);
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 20px;
-  box-shadow: 0 10px 25px rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: 20px;
+  color: white;
+  box-shadow: 0 12px 32px rgba(225, 112, 85, 0.25);
 }
 
 .auth-title-group {
-  margin-left: 12px;
+  flex: 1;
 }
 
 .auth-title {
-  font-size: 22px;
+  font-family: var(--font-display);
+  font-size: 28px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.5px;
 }
 
 .auth-subtitle {
-  margin-top: 4px;
-  font-size: 13px;
-  color: #64748b;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text-tertiary);
+  margin: 8px 0 0 0;
 }
 
-.tips {
+.auth-form {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 8px;
-  font-size: 13px;
-  color: #64748b;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.tips a {
-  margin-left: 4px;
-  color: #2563eb;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 4px rgba(225, 112, 85, 0.1);
+}
+
+.input-wrapper.input-error {
+  border-color: #ef4444;
+}
+
+.input-wrapper.input-error:focus-within {
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+}
+
+.error-message {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #ef4444;
+  margin-top: 4px;
+}
+
+.input-icon {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.form-input {
+  flex: 1;
+  padding: 16px 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.form-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.form-input:focus {
+  outline: none;
+}
+
+.toggle-password {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+  border-radius: 4px;
+}
+
+.toggle-password:hover,
+.toggle-password:focus {
+  color: var(--text-primary);
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.checkbox:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.remember-me label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.forgot-link {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--accent-primary);
   text-decoration: none;
+  font-weight: 500;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
 }
 
-.tips a:hover {
-  color: #1d4ed8;
+.forgot-link:hover {
+  text-decoration: underline;
 }
 
-.submit-item {
-  margin-top: 12px;
+.forgot-link:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  letter-spacing: 1px;
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(225, 112, 85, 0.35);
+}
+
+.submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.loader {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.form-tips {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+
+.link {
+  margin-left: 6px;
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 
 @media (max-width: 480px) {
   .auth-card {
-    padding: 24px 20px 22px;
-    border-radius: 16px;
+    padding: 36px 24px;
+  }
+  
+  .auth-logo {
+    width: 56px;
+    height: 56px;
+  }
+  
+  .auth-title {
+    font-size: 24px;
   }
 }
 </style>

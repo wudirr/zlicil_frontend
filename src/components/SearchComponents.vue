@@ -1,132 +1,326 @@
 <template>
-    <div id="searchComponents">
-        <div class="search_form" style="margin-top: 20px;">
-            <a-form :model="searchParams" name="formData" layout="inline">
-                <a-space :wrap="true">
-                    <a-form-item label="关键词" name="searchText">
-                        <a-input v-model:value="searchParams.searchText" placeholder="请输入关键词" style="max-width: 240px"
-                            @press-enter="doSearch" allow-clear/>
-                    </a-form-item>
-                    <a-form-item label="名称" name="name">
-                        <a-input v-model:value="searchParams.name" placeholder="请输入名称" style="max-width: 240px"
-                            @press-enter="doSearch" allow-clear/>
-                    </a-form-item>
-                    <a-form-item label="分类" name="category">
-                        <a-auto-complete v-model:value="searchParams.category" :options="categoryOptions"
-                            style="min-width: 180px;" placeholder="选择或输入分类，如：风景、人物、抽象..." :backfill="true"
-                            :allowClear="true" size="large" />
-                    </a-form-item>
-                    <a-form-item label="标签" name="tags">
-                        <a-select mode="tags" v-model:value="searchParams.tags" placeholder="添加标签，用回车分隔"
-                            :options="tagOptions" size="large" :max-tag-count="5" style="min-width: 180px;">
-                        </a-select>
-                    </a-form-item>
-                    <a-form-item label="宽度" name="picWidth">
-                        <a-input-number v-model:value="searchParams.picWidth" placeholder="请输入宽度"
-                            style="max-width: 240px" @press-enter="doSearch" :min="1" />
-                    </a-form-item>
-                    <a-form-item label="高度" name="picHeight">
-                        <a-input-number v-model:value="searchParams.picHeight" placeholder="请输入高度"
-                            style="max-width: 240px" @press-enter="doSearch" :min="1" />
-                    </a-form-item>
-                    <a-form-item label="编辑时间" name="editTime">
-                        <a-range-picker :presets="rangePresets" @change="onRangeChange" :locale="locale"
-                            v-model:value="editTimeRange" />
-                    </a-form-item>
-                    <a-form-item>
-                        <a-button type="primary" @click="doSearch(searchParams)">搜索</a-button>
-                    </a-form-item>
-                    <a-form-item>
-                        <a-button type="primary" ghost @click="doClear">重置</a-button>
-                    </a-form-item>
-                </a-space>
-            </a-form>
+  <div id="searchComponents">
+    <div class="search-panel">
+      <div class="search-row">
+        <AppInput 
+          v-model="localParams.searchText" 
+          placeholder="请输入关键词"
+          @keydownEnter="handleSearch"
+        >
+          <template #prefix>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </template>
+        </AppInput>
+        
+        <AppInput 
+          v-model="localParams.name" 
+          placeholder="请输入名称"
+          @keydownEnter="handleSearch"
+        />
+        
+        <AppSelect
+          v-model="localParams.category"
+          :options="categoryOptions"
+          placeholder="选择或输入分类"
+          clearable
+          allow-create
+        />
+        
+        <div class="tags-select">
+          <div class="selected-tags" v-if="localParams.tags && localParams.tags.length > 0">
+            <span v-for="(tag, index) in localParams.tags" :key="index" class="selected-tag">
+              {{ tag }}
+              <button @click="removeTag(index)" class="tag-remove">×</button>
+            </span>
+          </div>
+          <div class="tag-input-wrapper">
+            <select 
+              v-model="selectedTag" 
+              @change="addTag"
+              class="tag-dropdown"
+            >
+              <option value="">从已有标签选择</option>
+              <option v-for="tag in tagOptions" :key="tag.value" :value="tag.value">
+                {{ tag.label }}
+              </option>
+            </select>
+            <input 
+              v-model="newTag" 
+              @keydown.enter="addCustomTag"
+              @keydown.enter.stop="handleSearch"
+              placeholder="或输入新标签"
+              class="tag-input"
+            />
+          </div>
         </div>
+      </div>
+      
+      <div class="search-row">
+        <AppInput 
+          v-model.number="localParams.picWidth" 
+          type="number"
+          placeholder="宽度"
+          @keydown.enter="handleSearch"
+        />
+        
+        <AppInput 
+          v-model.number="localParams.picHeight" 
+          type="number"
+          placeholder="高度"
+          @keydown.enter="handleSearch"
+        />
+        
+        <AppDatePicker
+          v-model="dateRange"
+          label="编辑时间"
+        />
+        
+        <div class="search-actions">
+          <AppButton type="primary" @click="handleSearch">
+            搜索
+          </AppButton>
+          <AppButton type="secondary" @click="handleReset">
+            重置
+          </AppButton>
+        </div>
+      </div>
     </div>
+  </div>
 </template>
 
 <script setup>
-import request from '@/common/request';
-import { onMounted, ref } from 'vue';
-import dayjs from 'dayjs';
-import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
-import 'vue3-colorpicker/style.css';
+import { ref, reactive, watch, onMounted } from 'vue'
+import dayjs from 'dayjs'
+import request from '@/common/request'
+import AppInput from '@/components/ui/AppInput.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import AppDatePicker from '@/components/ui/AppDatePicker.vue'
+
 const props = defineProps({
-    searchParams: {
-        type: Object,
-        required: true,
-        default: () => ({})
-    },
-    doSearch: {
-        type: Function,
-        required: true,
-        default: () => { }
-    },
-    doReset: {
-        type: Function,
-        required: true,
-        default: () => { }
-    }
+  searchParams: {
+    type: Object,
+    required: true
+  },
+  doSearch: {
+    type: Function,
+    required: true
+  },
+  doReset: {
+    type: Function,
+    required: true
+  }
 })
-const editTimeRange = ref([]);
-const categoryOptions = ref([]);
-const tagOptions = ref([]);
+
+const localParams = reactive({
+  searchText: '',
+  name: '',
+  category: '',
+  tags: [],
+  picWidth: undefined,
+  picHeight: undefined,
+  startEditTime: '',
+  endEditTime: ''
+})
+
+const categoryOptions = ref([])
+const tagOptions = ref([])
+const dateRange = ref([])
+const selectedTag = ref('')
+const newTag = ref('')
+
+const addCustomTag = () => {
+  if (newTag.value && !localParams.tags.includes(newTag.value)) {
+    localParams.tags = [...localParams.tags, newTag.value]
+    newTag.value = ''
+  }
+}
+
+watch(() => props.searchParams, (newParams) => {
+  Object.assign(localParams, newParams)
+}, { immediate: true, deep: true })
+
+watch(dateRange, (range) => {
+  if (range && range.length >= 2 && range[0] && range[1]) {
+    localParams.startEditTime = dayjs(range[0]).startOf('day').format('YYYY-MM-DD HH:mm:ss')
+    localParams.endEditTime = dayjs(range[1]).endOf('day').format('YYYY-MM-DD HH:mm:ss')
+  } else {
+    localParams.startEditTime = ''
+    localParams.endEditTime = ''
+  }
+})
+
 const getRecommendCategoryAndTag = async () => {
-    const res = await request.get('/api/picture/get/recommend')
-    if (res.code === 200) {
-        const categories = res.data.categories;
-        const tags = res.data.tags;
-        categories.forEach((category) => {
-            categoryOptions.value.push({
-                label: category,
-                value: category
-            })
-        })
-        tags.forEach((tag) => {
-            tagOptions.value.push({
-                label: tag,
-                value: tag
-            })
-        })
+  const res = await request.get('/api/picture/get/recommend')
+  if (res?.code === 200) {
+    const categories = res.data.categories || []
+    const tags = res.data.tags || []
+    
+    categoryOptions.value = categories.map(c => ({ label: c, value: c }))
+    tagOptions.value = tags.map(t => ({ label: t, value: t }))
+  }
+}
+
+const addTag = () => {
+  if (selectedTag.value && !localParams.tags.includes(selectedTag.value)) {
+    localParams.tags = [...localParams.tags, selectedTag.value]
+  }
+  selectedTag.value = ''
+}
+
+const removeTag = (index) => {
+  localParams.tags.splice(index, 1)
+}
+
+const handleSearch = () => {
+  props.doSearch({ ...localParams })
+}
+
+const handleReset = () => {
+  Object.keys(localParams).forEach(key => {
+    if (key === 'tags') {
+      localParams[key] = []
     } else {
-        message.error('获取分类数据失败');
+      localParams[key] = key === 'searchParams' ? undefined : ''
     }
+  })
+  dateRange.value = []
+  props.doReset()
 }
-const onRangeChange = () => {
-    //将日期赋值给searchParams
-    if (!editTimeRange.value || editTimeRange.value.length < 2) {
-        props.searchParams.startEditTime = undefined;
-        props.searchParams.endEditTime = undefined;
-        return;
-    }
-    props.searchParams.startEditTime = editTimeRange.value[0]?.startOf('day').format('YYYY-MM-DD HH:mm:ss');
-    props.searchParams.endEditTime = editTimeRange.value[1]?.endOf('day').format('YYYY-MM-DD HH:mm:ss');
-}
-const doClear = () => {
-    editTimeRange.value = [];
-    props.doReset();
-}
-const rangePresets = ref([
-    {
-        label: '前一周',
-        value: [dayjs().add(-7, 'd'), dayjs()],
-    },
-    {
-        label: '前两周',
-        value: [dayjs().add(-14, 'd'), dayjs()],
-    },
-    {
-        label: '前一个月',
-        value: [dayjs().add(-30, 'd'), dayjs()],
-    },
-    {
-        label: '前三个月',
-        value: [dayjs().add(-90, 'd'), dayjs()],
-    },
-]);
+
 onMounted(() => {
-    getRecommendCategoryAndTag();
+  getRecommendCategoryAndTag()
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+#searchComponents {
+  margin-bottom: 24px;
+}
+
+.search-panel {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.search-row > * {
+  flex: 1;
+  min-width: 180px;
+}
+
+.tags-select {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.selected-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.selected-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--accent-primary);
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.tag-remove {
+  background: none;
+  border: none;
+  color: var(--accent-primary);
+  cursor: pointer;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tag-dropdown {
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  width: 100%;
+}
+
+.tag-dropdown:focus {
+  border-color: var(--accent-primary);
+}
+
+.tag-input-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.tag-input-wrapper .tag-dropdown {
+  flex: 1;
+}
+
+.tag-input {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.tag-input:focus {
+  border-color: var(--accent-primary);
+}
+
+.search-actions {
+  display: flex;
+  gap: 12px;
+  flex: 0 0 auto !important;
+  min-width: auto;
+}
+
+@media (max-width: 640px) {
+  .search-row {
+    flex-direction: column;
+  }
+  
+  .search-row > * {
+    width: 100%;
+  }
+  
+  .search-actions {
+    width: 100%;
+  }
+  
+  .search-actions :deep(.app-button) {
+    flex: 1;
+  }
+}
+</style>

@@ -1,168 +1,349 @@
 <template>
-    <div id="globalHeader">
-        <a-row :wrap="false">
-            <a-col flex="200px">
-                <div class="title_bar">
-                    <img src="../assets/logo.png" alt="logo" class="image">
-                    <div class="title">zelin智能云图库</div>
-                </div>
-            </a-col>
-            <a-col flex="auto">
-                <a-menu v-model:selectedKeys="current" mode="horizontal" :items="items" @click="doClick" />
-            </a-col>
-            <a-col flex="100px">
-                <div v-if="userStore.loginUser.userRole === roleEnum.NO_LOGIN">
-                    <a-button type="primary" size="large" shape="round" @click="login">登录</a-button>
-                </div>
-                <div v-else>
-                    <a-dropdown>
-                        <a-avatar :src="userStore.loginUser.userAvatar" size="large" />
-                        <template #overlay>
-                            <a-menu>
-                                <a-menu-item @click="toPerson">
-                                    <UserOutlined />
-                                    个人主页
-                                </a-menu-item>
-                                <a-menu-item @click="toPicture">
-                                    <PictureOutlined />
-                                    我的图库
-                                </a-menu-item>
-                                <a-menu-item @click="logOut">
-                                    <LogoutOutlined />
-                                    登出
-                                </a-menu-item>
-                            </a-menu>
-                        </template>
-                    </a-dropdown>
-                    <span style="margin-left: 12px; color: grey;">{{ userStore.loginUser.userName ?? '未登录' }}</span>
-                </div>
-            </a-col>
-        </a-row>
+  <div id="globalHeader">
+    <div class="header-left">
+      <div class="logo">
+        <img src="../assets/logo.png" alt="logo" class="logo-image">
+        <span class="logo-text">zelin智能云图库</span>
+      </div>
     </div>
+    
+    <nav class="header-nav">
+      <router-link 
+        v-for="item in visibleItems" 
+        :key="item.key" 
+        :to="item.key"
+        class="nav-item"
+        :class="{ active: currentPath === item.key }"
+      >
+        <component :is="item.icon" class="nav-icon" />
+        <span class="nav-label">{{ item.label }}</span>
+      </router-link>
+    </nav>
+    
+    <div class="header-right">
+      <ThemeToggle />
+      <div class="user-area" v-if="userStore.loginUser.userRole === roleEnum.NO_LOGIN">
+        <button class="login-btn" @click="login">登录</button>
+      </div>
+      <div class="user-area" v-else>
+        <div class="user-avatar" @click="showUserMenu = !showUserMenu">
+          <img :src="userStore.loginUser.userAvatar" alt="avatar" />
+        </div>
+        <span class="username">{{ userStore.loginUser.userName ?? '未登录' }}</span>
+        
+        <div class="user-dropdown" v-if="showUserMenu" @click.stop>
+          <button class="dropdown-item" @click="toPicture">
+            <span class="dropdown-icon">🖼️</span>
+            我的图库
+          </button>
+          <button class="dropdown-item" @click="logOut">
+            <span class="dropdown-icon">🚪</span>
+            退出登录
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { h, onMounted, ref } from 'vue';
-import { LogoutOutlined, UserOutlined, PictureOutlined } from '@ant-design/icons-vue';
-import { useRouter } from 'vue-router';
+import { h, onMounted, ref, computed, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import { useUserLoginStore } from '@/stores/userLogin';
 import roleEnum from '@/common/roleEnum';
 import request from '@/common/request';
 import { message } from 'ant-design-vue';
 import routes from '@/common/routes';
+import ThemeToggle from './ThemeToggle.vue';
+
 const current = ref(['/']);
 const userStore = useUserLoginStore();
-const items = ref([
-]);
+const items = ref([]);
+const showUserMenu = ref(false);
+const route = useRoute();
 
-// 先获取一次登录用户，再根据角色过滤路由
+const currentPath = computed(() => route.path);
+
+const visibleItems = computed(() => items.value.filter(item => item.key));
+
 let tmpRoutes = routes;
+
 onMounted(async () => {
-    await userStore.getUser();
-    const loginRole = userStore.loginUser?.userRole ?? roleEnum.NO_LOGIN;
-    tmpRoutes = routes.filter((route) => {
-        const routeAccess = route.meta?.access ?? roleEnum.NO_LOGIN;
-        // 公开路由
-        if (routeAccess === roleEnum.NO_LOGIN) {
-            return true;
-        }
-        // 未登录用户不能访问需要权限的路由
-        if (loginRole === roleEnum.NO_LOGIN) {
-            /* console.log(loginRole) */
-            return false;
-        }
-    
-        // 仅管理员可见
-        if (routeAccess === roleEnum.IS_ADMIN && loginRole !== roleEnum.IS_ADMIN) {
-            return false;
-        }
-        return true;
-    });
-    tmpRoutes.forEach((route) => {
-        if (route.is_hidden) {
-            return
-        }
-        items.value.push({
-            key: route.path,
-            icon: () => h(route.icon),
-            label: route.name,
-            title: route.name
-        })
+  await userStore.getUser();
+  const loginRole = userStore.loginUser?.userRole ?? roleEnum.NO_LOGIN;
+  tmpRoutes = routes.filter((route) => {
+    const routeAccess = route.meta?.access ?? roleEnum.NO_LOGIN;
+    if (routeAccess === roleEnum.NO_LOGIN) {
+      return true;
+    }
+    if (loginRole === roleEnum.NO_LOGIN) {
+      return false;
+    }
+    if (routeAccess === roleEnum.IS_ADMIN && loginRole !== roleEnum.IS_ADMIN) {
+      return false;
+    }
+    return true;
+  });
+  
+  tmpRoutes.forEach((route) => {
+    if (route.is_hidden) {
+      return
+    }
+    items.value.push({
+      key: route.path,
+      icon: route.icon,
+      label: route.name
     })
+  })
 })
+
 const router = useRouter();
-const doClick = ({ key }) => {
-    router.push({
-        path: key,
-    })
-}
-const toPerson = () => {
-    message.error('功能待开发')
-}
+
 const toPicture = async () => {
-    //首先判断当前用户是否登录
-    const user = useUserLoginStore().loginUser;
-    if (user.id === '' || !user.id || user.userRole === roleEnum.NO_LOGIN) {
-        //这个时候跳转到登录页面
-        router.replace('/user/login');
-        return;
-    }
-    //然后判断当前用户是否拥有空间,如果没有跳转到创建空间界面
-    const searchParams = ref({
-        "current": 1,
-        "pageSize": 1,
-        "userId": user.id
-    })
-    const res = await request.post('/api/space/get/list/vo',searchParams.value);
-    if(res?.code === 200){
-        if(res?.data?.records.length <= 0){
-            //这个时候跳转到创建空间页面
-            router.replace('/addSpace');
-        }else{
-            //跳转到空间页面
-            router.replace(`/space/${res?.data?.records[0].id}`)
-        }
-    }else{
-        message.warn('请先创建空间')
-    }
-}
-const login = () => {
-    router.push({
-        path: '/user/login'
-    })
-}
-const logOut = async () => {
-    const res = await request.get('/api/user/logout');
-    if (res.code === 200) {
-        message.success('退出成功');
-        router.push({
-            path: '/user/login'
-        })
+  showUserMenu.value = false;
+  const user = useUserLoginStore().loginUser;
+  if (user.id === '' || !user.id || user.userRole === roleEnum.NO_LOGIN) {
+    router.replace('/user/login');
+    return;
+  }
+  const searchParams = ref({
+    "current": 1,
+    "pageSize": 1,
+    "userId": user.id
+  })
+  const res = await request.post('/api/space/get/list/vo', searchParams.value);
+  if (res?.code === 200) {
+    if (res?.data?.records.length <= 0) {
+      router.replace('/addSpace');
     } else {
-        message.error('退出失败');
+      router.replace(`/space/${res?.data?.records[0].id}`)
     }
+  } else {
+    message.warn('请先创建空间')
+  }
 }
+
+const login = () => {
+  router.push({
+    path: '/user/login'
+  })
+}
+
+const logOut = async () => {
+  showUserMenu.value = false;
+  const res = await request.get('/api/user/logout');
+  if (res.code === 200) {
+    message.success('退出成功');
+    router.push({
+      path: '/user/login'
+    })
+  } else {
+    message.error('退出失败');
+  }
+}
+
 router.afterEach((to, from, next) => {
-    if(to.matched.length === 0){
-        router.push('/notFound')
-    }
-    current.value = [to.path];
+  if (to.matched.length === 0) {
+    router.push('/notFound')
+  }
+  current.value = [to.path];
 })
 </script>
 
 <style scoped>
-#globalHeader .image {
-    width: 64px;
+#globalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 32px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: background var(--transition-medium), border-color var(--transition-medium);
 }
 
-#globalHeader .title_bar {
-    display: flex;
-    align-items: center;
+.header-left {
+  display: flex;
+  align-items: center;
 }
 
-#globalHeader .title {
-    margin-left: 16px;
-    font-size: 17px;
-    text-shadow: 1px 1px 2px rgb(204, 198, 198), 0 0 25px rgb(225, 225, 245), 0 0 5px rgb(110, 110, 248);
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-image {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.nav-item:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.nav-item.active {
+  color: var(--accent-primary);
+  background: rgba(225, 112, 85, 0.1);
+}
+
+.nav-icon {
+  font-size: 16px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.login-btn {
+  padding: 8px 20px;
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(225, 112, 85, 0.3);
+}
+
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid var(--border-color);
+  transition: border-color var(--transition-fast);
+}
+
+.user-avatar:hover {
+  border-color: var(--accent-primary);
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.username {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  min-width: 160px;
+  animation: dropdownFade 0.2s ease;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.dropdown-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.dropdown-icon {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  #globalHeader {
+    padding: 0 16px;
+  }
+  
+  .logo-text {
+    display: none;
+  }
+  
+  .nav-label {
+    display: none;
+  }
+  
+  .username {
+    display: none;
+  }
 }
 </style>

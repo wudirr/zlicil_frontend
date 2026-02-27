@@ -166,42 +166,31 @@ const uploadPicture = async ({ file }) => {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px dashed #d9d9d9;
-    border-radius: 12px;
-    background: #ffffff;
-    transition: all 0.3s ease;
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    transition: all var(--transition-base);
     position: relative;
     overflow: visible;
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card):hover {
-    border-color: #4a5568;
-    background: #f8f9fa;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-color: var(--accent-primary);
+    background: var(--bg-tertiary);
+    box-shadow: var(--shadow-md);
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card)::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    transition: left 0.5s;
-}
-
-#uploadPicturePage :deep(.ant-upload-select-picture-card):hover::before {
-    left: 100%;
+    display: none;
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card img) {
     display: block;
     max-width: 100%;
     max-height: 100%;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    transition: transform var(--transition-base);
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card img):hover {
@@ -215,30 +204,30 @@ const uploadPicture = async ({ file }) => {
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card i) {
     font-size: 48px;
-    color: #4a5568;
-    transition: all 0.3s ease;
+    color: var(--text-tertiary);
+    transition: all var(--transition-base);
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card):hover i {
-    color: #2d3748;
+    color: var(--accent-primary);
     transform: scale(1.1);
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card .ant-upload-text) {
     margin-top: 16px;
-    color: #4a5568;
+    color: var(--text-secondary);
     font-size: 15px;
     font-weight: 500;
-    transition: color 0.3s ease;
+    transition: color var(--transition-base);
 }
 
 #uploadPicturePage :deep(.ant-upload-select-picture-card):hover .ant-upload-text {
-    color: #2d3748;
+    color: var(--accent-primary);
 }
 
 /* 加载状态 */
 #uploadPicturePage :deep(.ant-upload-select-picture-card .anticon-loading) {
-    color: #4a5568;
+    color: var(--accent-primary);
     font-size: 48px;
     animation: spin 1s linear infinite;
 }

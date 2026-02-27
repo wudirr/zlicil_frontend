@@ -1,171 +1,231 @@
 <template>
   <div id="pictureDetailPage">
-    <a-row :gutter="[16, 16]">
-      <a-col :sm="24" :md="16" :lg="16" :xl="16">
-        <div>
-          <a-card title="图片预览" class="transparent-card" :bordered="false">
-            <a-image :src="pictureVO.url" style="height: 100%;width: 100%;object-fit: cover;" />
-          </a-card>
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="image-viewer">
+          <div class="image-container" @click="showFullscreen = true">
+            <img 
+              :src="pictureVO.url" 
+              :alt="pictureVO.name"
+              class="main-image"
+            />
+            <div class="image-shadow"></div>
+          </div>
+          <button class="zoom-hint">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 5a5 5 0 100 10 5 5 0 000-10zM8.5 8.5a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"/>
+              <path d="M14.5 14.5l-3-3m0 0a7 7 0 11-1.5-1.5m1.5 1.5l3 3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+            点击放大预览
+          </button>
         </div>
-      </a-col>
-      <a-col :sm="24" :md="8" :lg="8" :xl="8">
-        <div style="margin-top: 50px;">
-          <a-card style="max-height: 100%;">
-            <a-descriptions title="图片信息" :column="1">
-              <a-descriptions-item label="作者">
-                <a-space>
-                  <a-avatar :src="user.userAvatar" size="medium"></a-avatar>
-                  <div>{{ user.userName }}</div>
-                </a-space>
-              </a-descriptions-item>
-              <a-descriptions-item label="名称">{{ pictureVO.name }}</a-descriptions-item>
-              <a-descriptions-item label="简介">{{ pictureVO.introduction || '暂无简介' }}</a-descriptions-item>
-              <a-descriptions-item label="创建时间">{{ pictureVO.createTime }}</a-descriptions-item>
-              <a-descriptions-item label="格式">{{ pictureVO.picFormat }}</a-descriptions-item>
-              <a-descriptions-item label="大小">{{ formatSize(pictureVO.picSize) }}</a-descriptions-item>
-              <a-descriptions-item label="分辨率">{{ pictureVO.picWidth + ' x ' + pictureVO.picHeight
-              }}</a-descriptions-item>
-              <a-descriptions-item label="比例">{{ pictureVO.picScale }}</a-descriptions-item>
-              <a-descriptions-item label="分类"><a-tag color="pink" :bordered="false">
-                  {{ pictureVO.category || '默认' }}
-                </a-tag></a-descriptions-item>
-              <a-descriptions-item label="标签">
-                <a-tag v-for="tag in (pictureVO.tags || ['暂无'])" color="cyan" :bordered="false">
-                  {{ tag }}
-                </a-tag>
-              </a-descriptions-item>
-              <a-descriptions-item label="主色调" v-if="pictureVO.picColor">
-                <div :style="{
-                  backgroundColor: pictureVO.picColor,
-                  width: '20px',
-                  height: '20px',
-                  marginTop: '1px',
-                }"></div>
-              </a-descriptions-item>
-            </a-descriptions>
-            <a-space>
-              <a-button type="link" size="large" @click="download">
-                <template #icon>
-                  <CloudDownloadOutlined />
-                </template>
-                下载
-              </a-button>
-              <a-button type="link" size="large" href="https://github.com/wudirr" target="_blank">
-                <template #icon>
-                  <GithubOutlined />
-                </template>
-                赞助
-              </a-button>
-              <a-button type="link" size="large" @click="doShare">
-                <template #icon>
-                  <ShareAltOutlined />
-                </template>
-                分享
-              </a-button>
-            </a-space>
-            <div style="margin-top: 28px;"></div>
-            <a-space wrap>
-              <a-button v-if="canEdit" type="default" @click="doEdit">
-                编辑
-                <template #icon>
-                  <EditOutlined />
-                </template>
-              </a-button>
-              <a-button v-if="canDelete" danger @click="doDelete">
-                删除
-                <template #icon>
-                  <DeleteOutlined />
-                </template>
-              </a-button>
-            </a-space>
-            <a-typography-paragraph>
-              <div class="art-deco-card-light">
-                <div class="art-deco-content">
-                  <div class="art-deco-title">
-                    <span class="art-deco-emoji">🎨</span>
-                    <span>视觉艺术馆</span>
-                  </div>
-                  <div class="art-deco-subtitle">
-                    AI智能视觉识别 | 高清艺术画廊 | 创意无限分享
-                  </div>
-                  <div class="art-deco-tagline">
-                    精致图像管理，让艺术触手可及
-                  </div>
-                </div>
-                <div class="art-deco-decoration">
-                  <div class="art-deco-pattern"></div>
-                  <div class="art-deco-border"></div>
-                </div>
-              </div>
-              <div class="art-deco-credit">
-                <a href="https://github.com/wudirr" target="_blank" class="art-deco-link">创意设计师</a>
-              </div>
-            </a-typography-paragraph>
-          </a-card>
+      </div>
+      
+      <aside class="detail-sidebar">
+        <div class="info-card">
+          <div class="author-section">
+            <img :src="user.userAvatar" :alt="user.userName" class="author-avatar" />
+            <div class="author-info">
+              <span class="author-name">{{ user.userName }}</span>
+              <span class="author-label">创作者</span>
+            </div>
+          </div>
+          
+          <h1 class="picture-title">{{ pictureVO.name }}</h1>
+          <p class="picture-introduction">{{ pictureVO.introduction || '暂无简介' }}</p>
+          
+          <div class="info-stats">
+            <div class="stat-item">
+              <span class="stat-label">格式</span>
+              <span class="stat-value">{{ pictureVO.picFormat }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">大小</span>
+              <span class="stat-value">{{ formatSize(pictureVO.picSize) }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">分辨率</span>
+              <span class="stat-value">{{ pictureVO.picWidth }} × {{ pictureVO.picHeight }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">宽高比</span>
+              <span class="stat-value">{{ pictureVO.picScale }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">创建时间</span>
+              <span class="stat-value">{{ pictureVO.createTime }}</span>
+            </div>
+            <div class="stat-item" v-if="pictureVO.picColor">
+              <span class="stat-label">主色调</span>
+              <span class="stat-value color-value">
+                <span class="color-swatch" :style="{ background: pictureVO.picColor }"></span>
+                {{ pictureVO.picColor }}
+              </span>
+            </div>
+          </div>
+          
+          <div class="tags-section" v-if="pictureVO.tags && pictureVO.tags.length > 0">
+            <span class="tags-label">标签</span>
+            <div class="tags-list">
+              <span v-for="tag in pictureVO.tags" :key="tag" class="tag">{{ tag }}</span>
+            </div>
+          </div>
+          
+          <div class="category-section" v-if="pictureVO.category">
+            <span class="category-label">分类</span>
+            <span class="category-tag">{{ pictureVO.category }}</span>
+          </div>
+          
+          <div class="action-buttons">
+            <button class="action-btn action-btn--primary" @click="download">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>下载</span>
+            </button>
+            <button class="action-btn" @click="doShare">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span>分享</span>
+            </button>
+            <a href="https://github.com/wudirr" target="_blank" class="action-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+              </svg>
+              <span>赞助</span>
+            </a>
+          </div>
+          
+          <div class="management-buttons" v-if="canEdit || canDelete">
+            <button v-if="canEdit" class="manage-btn" @click="doEdit">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z"/>
+              </svg>
+              编辑
+            </button>
+            <button v-if="canDelete" class="manage-btn danger" @click="doDelete">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M5 2V1h6v1h4v1h-1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V3H1V2h4zm1 2v9h2V4H6zm4 0v9h2V4h-2z"/>
+              </svg>
+              删除
+            </button>
+          </div>
+          
+          <div class="brand-card">
+            <div class="brand-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+                <path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <div class="brand-title">视觉艺术馆</div>
+              <div class="brand-tagline">AI智能视觉识别 · 高清艺术画廊</div>
+            </div>
+            <a href="https://github.com/wudirr" target="_blank" class="brand-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+              </svg>
+            </a>
+          </div>
         </div>
-      </a-col>
-    </a-row>
-    <ShareModal :picture-url="currentUrl" ref="shareModalRef" />
-    <div style="margin-top: 16px; font-size: 22px;" v-if="similarPictureList.length >= 1">
-      <h3>猜您喜欢:</h3>
+      </aside>
     </div>
-    <a-list :grid="{ gutter: 16, xs: 2, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4, xxxl: 3 }" :data-source="similarPictureList"
-      v-if="similarPictureList.length >= 1" :loading="loading">
-      <template #renderItem="{ item }">
-        <a-list-item>
-          <a-card hoverable style="width: 600px" class="responsive-card tag-hover-card">
-            <template #cover>
-              <div class="image-container">
-                <img alt="加载中" :src="item.thumbUrl || item.fromUrl" class="responsive-image" />
-              </div>
-              <!-- 悬停时显示的标签层 -->
-              <div class="tags-overlay">
-                <div class="tags-content">
-                  <!-- 标签列表 -->
-                  <div class="tag-list" v-if="item.tags && item.tags.length > 0">
-                    <div class="tag-row">
-                      <span v-for="(tag, index) in item.tags" :key="index" class="tag-item">
-                        {{ tag }}
-                      </span>
-                    </div>
-                  </div>
-                  <!-- 自定义前往按钮 -->
-                  <div class="go-btn-container">
-                    <button class="custom-go-btn" @click.stop="goToDetail(item.id)">
-                      <span class="btn-text">前往</span>
-                      <span class="btn-arrow">→</span>
-                    </button>
+    
+    <div class="similar-section" v-if="similarPictureList.length > 0">
+      <h3 class="section-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        猜您喜欢
+      </h3>
+      <div class="similar-grid">
+        <div 
+          v-for="(item, index) in similarPictureList" 
+          :key="item.id"
+          class="similar-card"
+          @click="goToDetail(item.id)"
+          :style="{ animationDelay: `${index * 0.08}s` }"
+        >
+          <div class="similar-image-wrapper">
+            <div class="skeleton" v-if="!item.loaded"></div>
+            <img 
+              :src="item.thumbUrl || item.fromUrl" 
+              :alt="item.name"
+              class="similar-img"
+              @load="item.loaded = true"
+              :class="{ loaded: item.loaded }"
+            />
+            <div class="similar-overlay">
+              <div class="hover-content">
+                <div class="tags-section" v-if="item.tags && item.tags.length > 0">
+                  <div class="tags-wrapper">
+                    <span 
+                      v-for="(tag, idx) in (item.tags || []).slice(0, 3)" 
+                      :key="idx" 
+                      class="tag"
+                    >
+                      {{ tag }}
+                    </span>
                   </div>
                 </div>
+                <div class="category-section" v-if="item.category">
+                  <span class="category-text">{{ item.category }}</span>
+                </div>
+                <button class="view-btn" @click.stop="goToDetail(item.id)">
+                  <span class="btn-text">前往</span>
+                  <span class="btn-arrow">&rarr;</span>
+                </button>
               </div>
-            </template>
-          </a-card>
-        </a-list-item>
-      </template>
-    </a-list>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <Teleport to="body">
+      <Transition name="fullscreen">
+        <div v-if="showFullscreen" class="fullscreen-viewer" @click="showFullscreen = false">
+          <button class="close-fullscreen">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <img :src="pictureVO.url" :alt="pictureVO.name" class="fullscreen-image" />
+        </div>
+      </Transition>
+    </Teleport>
+    
+    <AppModal v-model="showShareModal" title="分享图片">
+      <div class="share-content">
+        <img :src="pictureVO.url" class="share-preview" />
+        <div class="share-link">
+          <input type="text" :value="shareUrl" readonly class="share-input" />
+          <button class="copy-btn" @click="copyLink">复制</button>
+        </div>
+      </div>
+    </AppModal>
   </div>
 </template>
 
 <script setup>
-import request from '@/common/request';
-import {
-  DeleteOutlined,
-  EditOutlined,
-  ExclamationCircleOutlined,
-  CloudDownloadOutlined,
-  GithubOutlined,
-  ShareAltOutlined
-} from '@ant-design/icons-vue';
-import { message, Modal } from 'ant-design-vue';
-import { onMounted, ref, createVNode, computed, watchEffect } from 'vue';
-import { formatSize } from '@/common/formatUtil';
-import { useUserLoginStore } from '@/stores/userLogin';
-import { useRoute, useRouter } from 'vue-router';
-import roleEnum from '@/common/roleEnum';
-import { downloadImage } from '@/common/downloadUtil';
-import ShareModal from './ShareModal.vue';
-import { SPACE_PERMISSION_ENUM } from '@/common/SpacePermission';
-const similarPictureList = ref([]);
+import { ref, computed, watch, watchEffect } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import request from '@/common/request'
+import { formatSize } from '@/common/formatUtil'
+import { downloadImage } from '@/common/downloadUtil'
+import { useUserLoginStore } from '@/stores/userLogin'
+import { SPACE_PERMISSION_ENUM } from '@/common/SpacePermission'
+import AppModal from '@/components/ui/AppModal.vue'
+
 const props = defineProps({
   id: {
     type: String,
@@ -173,539 +233,838 @@ const props = defineProps({
     default: ''
   }
 })
-const shareModalRef = ref();
-const currentUrl = ref('')
-const router = useRouter();
-const pictureVO = ref({});
-const user = ref({});
-const route = useRoute();
-const spaceId = ref(route.query.spaceId);
-const permissionList = ref([]);
-watchEffect(async () => {
-  //获取相似图片列表
-  if (!pictureVO.value?.tags || pictureVO.value?.tags?.length === 0) {
-    return;
-  }
-  const res = await request.post('/api/picture/get/similar/tag', {
-    tags: pictureVO.value.tags,
-    id: pictureVO.value.id,
-  })
-  if (res?.code === 200) {
-    similarPictureList.value = res.data;
-  } else {
-    message.error(`获取相似图片失败: ${res?.message}`)
-  }
+
+const route = useRoute()
+const router = useRouter()
+const spaceId = ref(route.query.spaceId)
+const pictureVO = ref({})
+const user = ref({})
+const similarPictureList = ref([])
+const permissionList = ref([])
+const showFullscreen = ref(false)
+const showShareModal = ref(false)
+const shareUrl = ref('')
+
+const canEdit = computed(() => permissionList.value.includes(SPACE_PERMISSION_ENUM.PICTURE_EDIT))
+const canDelete = computed(() => permissionList.value.includes(SPACE_PERMISSION_ENUM.PICTURE_DELETE))
+
+watch(() => props.id, () => {
+  similarPictureList.value = []
 })
-function checkPermission(permission) {
-  return computed(() => {
-    return (permissionList.value ?? []).includes(permission)
-  })
-}
-const canEdit = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
-const canDelete = checkPermission(SPACE_PERMISSION_ENUM.PICTURE_DELETE);
-watchEffect(async () => {
-  const res = await request.get('/api/picture/get/id', { id: props.id });
+
+const loadPicture = async () => {
+  const res = await request.get('/api/picture/get/id', { id: props.id })
   if (res?.code === 200) {
-    pictureVO.value = res.data;
-    user.value = res.data.user;
-    permissionList.value = res.data.permissions;
-    permissionList.value = res.data.permissions;
-  } else {
-    message.error(`查询失败${res.message}`);
-  }
-})
-const doEdit = () => {
-  if (spaceId.value && spaceId.value !== '') {
-    router.push('/uploadPicture?id=' + pictureVO.value.id + '&spaceId=' + spaceId.value)
-  } else {
-    router.push('/uploadPicture?id=' + pictureVO.value.id)
+    pictureVO.value = res.data
+    user.value = res.data.user || {}
+    permissionList.value = res.data.permissions || []
   }
 }
+
+watchEffect(async () => {
+  await loadPicture()
+  
+  if (pictureVO.value?.tags?.length > 0) {
+    const res = await request.post('/api/picture/get/similar/tag', {
+      tags: pictureVO.value.tags,
+      id: pictureVO.value.id
+    })
+    if (res?.code === 200) {
+      similarPictureList.value = (res.data || []).map(item => ({
+        ...item,
+        loaded: false
+      }))
+    }
+  }
+})
+
+const download = () => {
+  downloadImage(pictureVO.value.url, pictureVO.value.name)
+}
+
 const doShare = () => {
-  currentUrl.value = `${window.location.protocol}//${window.location.host}/picture/${props.id}`
-  if (shareModalRef.value) {
-    shareModalRef.value.openModal();
+  shareUrl.value = `${window.location.protocol}//${window.location.host}/picture/${props.id}`
+  showShareModal.value = true
+}
+
+const copyLink = async () => {
+  await navigator.clipboard.writeText(shareUrl.value)
+  alert('链接已复制')
+}
+
+const doEdit = () => {
+  const path = spaceId.value 
+    ? `/uploadPicture?id=${pictureVO.value.id}&spaceId=${spaceId.value}`
+    : `/uploadPicture?id=${pictureVO.value.id}`
+  router.push(path)
+}
+
+const doDelete = () => {
+  if (confirm('确定要删除这张图片吗？')) {
+    deletePicture()
   }
 }
-const doDelete = () => {
-  Modal.confirm({
-    title: '警告',
-    icon: createVNode(ExclamationCircleOutlined),
-    content: '您确认要删除这张图片',
-    okText: '确认',
-    cancelText: '取消',
-    centered: true,
-    onOk: deletePicture,
-  });
-}
+
 const deletePicture = async () => {
-  const res = await request.post('/api/picture/delete', { id: props.id });
+  const res = await request.post('/api/picture/delete', { id: props.id })
   if (res?.code === 200) {
-    message.success('删除成功');
-    if (spaceId.value && spaceId.value !== '') {
+    if (spaceId.value) {
       router.replace(`/space/${spaceId.value}`)
     } else {
       router.replace('/')
     }
-  } else {
-    message.error('删除失败')
   }
 }
-const download = () => {
-  downloadImage(pictureVO.value.url, pictureVO.value.name);
-}
+
 const goToDetail = (id) => {
   router.push(`/picture/${id}`)
 }
 </script>
 
 <style scoped>
-/* 卡片样式 */
-
-/* 毛玻璃效果容器 */
-.glass-container {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 12px;
-  padding: 16px;
-  margin-top: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
+#pictureDetailPage {
+  min-height: calc(100vh - 150px);
 }
 
-.glass-container:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 40px;
+  animation: fadeIn 0.6s ease;
+  max-width: 1800px;
+  margin: 0 auto;
 }
 
-/* 升级提示文本样式 */
-.upgrade-text {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 14px;
-  line-height: 1.6;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.upgrade-text strong {
-  color: #fff;
-  font-weight: 500;
+.detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
 }
 
-.upgrade-text a {
-  color: #fff;
-  text-decoration: underline;
-  transition: color 0.3s ease;
+.image-viewer {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-secondary);
 }
 
-.upgrade-text a:hover {
-  color: #e6f7ff;
-}
-
-/* 卡片样式 */
-.responsive-card {
-  width: 100%;
-  max-width: 100%;
-  height: 100%;
-  transition: transform 0.3s ease;
-}
-
-/* 图片容器保持宽高比 */
 .image-container {
+  position: relative;
+  cursor: zoom-in;
+  width: 100%;
+}
+
+.main-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.image-container:hover .main-image {
+  transform: scale(1.02);
+}
+
+.image-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100px;
+  background: linear-gradient(to top, var(--bg-primary), transparent);
+  pointer-events: none;
+}
+
+.zoom-hint {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  opacity: 0;
+}
+
+.image-viewer:hover .zoom-hint {
+  opacity: 1;
+}
+
+.zoom-hint:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.similar-section {
+  padding: 24px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  margin-top: 32px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 20px 0;
+}
+
+.section-title svg {
+  color: var(--accent-primary);
+}
+
+.similar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 1400px) {
+  .similar-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .similar-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .similar-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.similar-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-medium);
+  cursor: pointer;
+  animation: slideUp 0.5s ease forwards;
+  opacity: 0;
+}
+
+.similar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.similar-image-wrapper {
   position: relative;
   width: 100%;
   padding-bottom: 75%;
-  /* 4:3比例，可根据需要调整 */
   overflow: hidden;
 }
 
-.responsive-image {
+.skeleton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--bg-tertiary) 25%,
+    var(--bg-secondary) 50%,
+    var(--bg-tertiary) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.similar-img {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-/* 为卡片容器添加悬停动画效果 */
-.ant-card {
-  width: 100%;
-  height: 100%;
-  transform: translateY(5px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-/* 鼠标悬停时的状态 */
-.ant-card:hover {
-  transform: translateY(0);
-  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
-}
-
-/* 悬停时图片可以略微放大 */
-.ant-card:hover .responsive-image {
-  transform: scale(1.03);
-}
-
-/* 确保列表网格自适应 */
-.ant-list-grid .ant-col {
-  display: flex;
-}
-
-/* ====== 标签悬停效果 ====== */
-.tag-hover-card .image-container {
-  position: relative;
-  overflow: hidden;
-}
-
-/* 标签遮罩层 - 默认隐藏 */
-.tags-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.75);
   opacity: 0;
-  transition: opacity 0.3s ease;
-  display: flex;
-  align-items: center;
-  /* 垂直居中 */
-  justify-content: center;
-  /* 水平居中 */
-  padding: 20px;
-  box-sizing: border-box;
-  backdrop-filter: blur(3px);
+  transition: all var(--transition-slow), filter var(--transition-medium);
 }
 
-/* 悬停时显示标签层 */
-.tag-hover-card:hover .tags-overlay {
+.similar-img.loaded {
   opacity: 1;
 }
 
-/* 标签内容容器 - 居中显示 */
-.tags-content {
-  width: 100%;
-  max-width: 90%;
-  color: white;
+.similar-card:hover .similar-img {
+  filter: blur(8px);
+  transform: scale(1.15);
+}
+
+.similar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--card-overlay);
+  opacity: 0;
+  transition: opacity var(--transition-medium);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.similar-card:hover .similar-overlay {
+  opacity: 1;
+}
+
+.hover-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  /* 标签和按钮之间的间距 */
+  gap: 14px;
+  text-align: center;
+  pointer-events: auto;
 }
 
-/* 标签列表容器 */
-.tag-list {
+.tags-section {
   width: 100%;
   display: flex;
   justify-content: center;
 }
 
-/* 标签行 */
-.tag-row {
+.tags-wrapper {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
   justify-content: center;
-  max-width: 100%;
-}
-
-/* 单个标签样式 */
-.tag-item {
-  background-color: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: white;
-  font-size: 13px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
-  transition: all 0.2s ease;
-  font-weight: 400;
-  white-space: nowrap;
-  cursor: default;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.tag-item:hover {
-  background-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* 更多标签指示器 */
-.more-tags {
-  background-color: rgba(24, 144, 255, 0.7) !important;
-  border-color: rgba(24, 144, 255, 0.5) !important;
-}
-
-/* 自定义前往按钮容器 */
-.go-btn-container {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-/* 自定义前往按钮样式 - 磨砂毛玻璃效果 */
-.custom-go-btn {
-  background: rgba(255, 255, 255, 0.15);
-  /* 半透明白色背景 */
-  backdrop-filter: blur(10px) saturate(180%);
-  /* 毛玻璃效果 */
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
-  /* Safari兼容 */
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  /* 半透明边框 */
-  border-radius: 30px;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  padding: 12px 32px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  min-width: 140px;
-  box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.15),
-    /* 外层阴影 */
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  /* 内层高光 */
-  position: relative;
-  overflow: hidden;
-}
-
-/* 按钮发光效果 */
-.custom-go-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(255, 255, 255, 0.1),
-      transparent);
-  transition: left 0.6s ease;
-}
-
-/* 按钮悬停效果 */
-.custom-go-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
-  /* 悬停时更亮 */
-  backdrop-filter: blur(12px) saturate(200%);
-  -webkit-backdrop-filter: blur(12px) saturate(200%);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-2px);
-  box-shadow:
-    0 8px 30px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-.custom-go-btn:hover::before {
-  left: 100%;
-}
-
-/* 按钮点击效果 */
-.custom-go-btn:active {
-  transform: translateY(0);
-  background: rgba(255, 255, 255, 0.2);
-  transition: transform 0.1s ease;
-}
-
-/* 按钮文字 */
-.btn-text {
-  letter-spacing: 1px;
-  position: relative;
-  z-index: 1;
-}
-
-/* 响应式调整 */
-@media (max-width: 768px) {
-  .custom-go-btn {
-    padding: 10px 24px;
-    font-size: 14px;
-    min-width: 120px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-}
-
-@media (max-width: 480px) {
-  .custom-go-btn {
-    padding: 8px 20px;
-    font-size: 13px;
-    min-width: 100px;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-}
-
-.art-deco-card-light {
-  position: relative;
-  margin-top: 24px;
-  padding: 28px;
-  background: linear-gradient(145deg, #f5f5f0, #e8e8dc);
-  border-radius: 16px;
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.art-deco-card-light:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 15px 40px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.art-deco-decoration {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-}
-
-.art-deco-pattern {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.06) 0%, transparent 50%);
-  opacity: 0.6;
-}
-
-.art-deco-border {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border: 2px solid rgba(212, 175, 55, 0.2);
-  border-radius: 16px;
-  pointer-events: none;
-}
-
-.art-deco-content {
-  position: relative;
-  z-index: 1;
-  color: #333;
-}
-
-.art-deco-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: 'Playfair Display', serif;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.art-deco-emoji {
-  font-size: 28px;
-  animation: artDecoBounce 3s ease-in-out infinite;
-}
-
-@keyframes artDecoBounce {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-.art-deco-subtitle {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  margin-bottom: 10px;
-  opacity: 0.8;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
-}
-
-.art-deco-tagline {
-  font-family: 'Lato', sans-serif;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.3px;
-  opacity: 0.75;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
-}
-
-.art-deco-credit {
-  margin-top: 16px;
-  font-size: 11px;
-  color: #666;
-  display: flex;
-  align-items: center;
   gap: 6px;
 }
 
-.art-deco-link {
-  color: #f1dc95;
-  text-decoration: none;
+.tag {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 5px 12px;
+  border-radius: 6px;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.3px;
+}
+
+.category-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 28px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: white;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.5px;
+}
+
+.view-btn:hover {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(225, 112, 85, 0.35);
+}
+
+.btn-arrow {
+  font-size: 12px;
+  transition: transform var(--transition-fast);
+}
+
+.view-btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+.detail-sidebar {
+  height: fit-content;
+}
+
+.info-card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.author-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.author-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-color);
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.author-name {
+  font-family: var(--font-body);
+  font-size: 16px;
   font-weight: 600;
-  padding: 4px 12px;
+  color: var(--text-primary);
+}
+
+.author-label {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.picture-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.picture-introduction {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.info-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 20px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.color-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.tags-section, .category-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tags-label, .category-label {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 6px 14px;
+  background: rgba(225, 112, 85, 0.1);
+  color: var(--accent-primary);
   border-radius: 20px;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.category-tag {
+  display: inline-flex;
+  padding: 6px 14px;
+  background: rgba(116, 185, 255, 0.15);
+  color: #74b9ff;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  width: fit-content;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  text-decoration: none;
+}
+
+.action-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--text-tertiary);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.action-btn--primary {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary) 100%);
+  border-color: var(--accent-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+}
+
+.action-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+}
+
+.action-btn svg {
+  flex-shrink: 0;
+}
+
+.management-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.manage-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.manage-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.manage-btn.danger {
+  color: #ef4444;
+}
+
+.manage-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+}
+
+.brand-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  margin-top: 24px;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  border-radius: var(--radius-md);
+  color: white;
+  flex-shrink: 0;
+}
+
+.brand-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.brand-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.brand-tagline {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  transition: all var(--transition-base);
+}
+
+.brand-link:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.fullscreen-viewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  cursor: zoom-out;
+}
+
+.close-fullscreen {
+  position: absolute;
+  top: 20px;
+  right: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.close-fullscreen:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
+
+.fullscreen-image {
+  max-width: 95vw;
+  max-height: 95vh;
+  object-fit: contain;
+  animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.fullscreen-enter-active,
+.fullscreen-leave-active {
   transition: all 0.3s ease;
 }
 
-.art-deco-link:hover {
-  background: rgba(212, 175, 55, 0.15);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(212, 175, 55, 0.15);
+.fullscreen-enter-from,
+.fullscreen-leave-to {
+  opacity: 0;
 }
 
-/* 装饰性几何图案 - 浅色版本 */
-.art-deco-card-light::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  right: -20px;
-  width: 120px;
-  height: 120px;
-  background:
-    radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%),
-    linear-gradient(45deg, transparent 48%, rgba(212, 175, 55, 0.05) 50%, transparent 52%);
-  border-radius: 50%;
-  opacity: 0.6;
-  transform: rotate(15deg);
+.share-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.art-deco-card-light::after {
-  content: '';
-  position: absolute;
-  bottom: -30px;
-  left: -30px;
-  width: 100px;
-  height: 100px;
-  background:
-    linear-gradient(135deg, transparent 40%, rgba(212, 175, 55, 0.04) 50%, transparent 60%),
-    radial-gradient(circle, rgba(212, 175, 55, 0.06) 0%, transparent 60%);
-  opacity: 0.5;
-  transform: rotate(-10deg);
+.share-preview {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
+.share-link {
+  display: flex;
+  gap: 12px;
+}
+
+.share-input {
+  flex: 1;
+  padding: 12px 16px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.copy-btn {
+  padding: 12px 24px;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.copy-btn:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1400px) {
+  .detail-layout {
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .detail-layout {
+    grid-template-columns: 1fr 280px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  
+  .detail-sidebar {
+    position: static;
+  }
+  
+  .similar-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .detail-layout {
+    gap: 16px;
+  }
+  
+  .similar-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  
+  .action-buttons {
+    flex-wrap: wrap;
+  }
 }
 </style>

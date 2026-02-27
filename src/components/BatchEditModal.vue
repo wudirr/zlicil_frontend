@@ -1,225 +1,347 @@
 <template>
-    <div id="batchEditModal">
-        <a-modal title="批量修改(仅对当前页面生效)" :open="visible" @cancel="closeModal" :footer="false">
-            <!-- 表单区域 -->
-            <div class="form-section">
-                <div class="section-card">
-                    <div class="card-header">
-                        <div class="header-left">
-                            <h3 class="card-title">
-                                <span class="icon">✏️</span>
-                                图片信息
-                            </h3>
-                            <p class="card-desc">完善图片信息，便于管理和检索</p>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <a-form :model="formData" name="pictureForm" autocomplete="off" layout="vertical"
-                            @finish="onSubmit(formData)" @finishFailed="onFinishFailed">
-                            <a-form-item label="名称" name="name" class="form-item-custom">
-                                <a-input v-model:value="formData.name" placeholder="名称{序号}  比如name{序号} -> name{1}....name{2}" size="large"
-                                    class="custom-input" />
-                            </a-form-item>
-
-                            <a-form-item label="简述" name="introduction" class="form-item-custom"
-                               >
-                                <a-textarea v-model:value="formData.introduction" placeholder="描述这张图片的内容、风格或创作灵感..."
-                                    size="large" :auto-size="{ minRows: 2, maxRows: 4 }" class="custom-textarea" />
-                            </a-form-item>
-
-                            <a-form-item label="分类" name="category" class="form-item-custom"
-                            >
-                                <a-auto-complete v-model:value="formData.category" :options="categoryOptions"
-                                    placeholder="选择或输入分类，如：风景、人物、抽象..." :backfill="true" :allowClear="true" size="large"
-                                    class="custom-input" />
-                            </a-form-item>
-                            <a-form-item label="标签" name="tags" class="form-item-custom"
-                            >
-                                <a-select mode="tags" v-model:value="formData.tags" placeholder="添加标签，用回车分隔"
-                                    :options="tagOptions" size="large" class="custom-select"
-                                    :max-tag-count="maxTagCount">
-                                </a-select>
-                            </a-form-item>
-
-                            <a-form-item class="submit-item">
-                                <a-button type="primary" html-type="submit" size="large" block class="submit-btn">
-                                    <span class="btn-icon">✨</span>
-                                    保存并提交
-                                </a-button>
-                            </a-form-item>
-                        </a-form>
-                    </div>
-                </div>
+  <div id="batchEditModal">
+    <AppModal v-model="visible" title="批量修改" size="medium">
+      <div class="form-section">
+        <div class="section-card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="icon">✏️</span>
+              图片信息
+            </h3>
+            <p class="card-desc">完善图片信息，便于管理和检索</p>
+          </div>
+          
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">
+                名称
+                <span class="form-hint">使用 {序号} 批量命名，如: 图片{1} → 图片1, 图片2...</span>
+              </label>
+              <AppInput 
+                v-model="localFormData.name" 
+                placeholder="名称{序号}  比如name{序号} -> name{1}....name{2}"
+              />
             </div>
-        </a-modal>
-    </div>
+            
+            <div class="form-group">
+              <label class="form-label">简述</label>
+              <AppInput 
+                v-model="localFormData.introduction" 
+                placeholder="描述这张图片的内容、风格或创作灵感..."
+                textarea
+                :rows="3"
+              />
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">分类</label>
+              <AppSelect
+                v-model="localFormData.category"
+                :options="categoryOptions"
+                placeholder="选择或输入分类"
+                clearable
+                allow-create
+              />
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">标签</label>
+              <div class="tags-input">
+                <span v-for="(tag, index) in localFormData.tags" :key="index" class="tag-item">
+                  {{ tag }}
+                  <button @click="removeTag(index)" class="tag-remove">×</button>
+                </span>
+                <div class="tag-input-wrapper">
+                  <select v-model="selectedTag" @change="addTag" class="tag-select">
+                    <option value="">选择已有标签</option>
+                    <option v-for="tag in tagOptions" :key="tag.value" :value="tag.value">
+                      {{ tag.label }}
+                    </option>
+                  </select>
+                  <input 
+                    v-model="newTag" 
+                    @keydown.enter="addCustomTag"
+                    placeholder="或输入新标签"
+                    class="tag-input"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <AppButton type="primary" block @click="handleSubmit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              保存并提交
+            </AppButton>
+          </div>
+        </div>
+      </div>
+    </AppModal>
+  </div>
 </template>
 
 <script setup>
-import request from '@/common/request';
-import { message } from 'ant-design-vue';
-import { onMounted, ref } from 'vue';
-const visible = ref(false);
-const categoryOptions = ref([]);
-const tagOptions = ref([]);
-const openModal = () => {
-    visible.value = true;
-}
-const closeModal = () => {
-    visible.value = false;
-}
+import { ref, onMounted, watch } from 'vue'
+import request from '@/common/request'
+import AppModal from '@/components/ui/AppModal.vue'
+import AppInput from '@/components/ui/AppInput.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+
 const props = defineProps({
-    onSubmit: {
-        type: Function,
-        default : () => {},
-        required: true
-    },
-    formData: {
-        type: Object,
-        default: () => ({}),
-        required: true,
-    }
+  onSubmit: {
+    type: Function,
+    default: () => {},
+    required: true
+  },
+  formData: {
+    type: Object,
+    default: () => ({}),
+    required: true
+  }
 })
-onMounted(async () => {
-    const res = await request.get('/api/picture/get/recommend')
-    if (res.code === 200) {
-        const categories = res.data.categories;
-        const tags = res.data.tags;
-        categories.forEach((category) => {
-            categoryOptions.value.push({
-                value: category
-            })
-        })
-        tags.forEach((tag) => {
-            tagOptions.value.push({
-                value: tag
-            })
-        })
-    } else {
-        message.error('获取分类数据失败');
-    }
+
+const visible = ref(false)
+const categoryOptions = ref([])
+const tagOptions = ref([])
+const selectedTag = ref('')
+const newTag = ref('')
+
+const localFormData = ref({
+  name: '',
+  introduction: '',
+  category: '',
+  tags: []
 })
+
+const addCustomTag = () => {
+  if (newTag.value && !localFormData.value.tags.includes(newTag.value)) {
+    localFormData.value.tags.push(newTag.value)
+    newTag.value = ''
+  }
+}
+
+watch(() => props.formData, (newVal) => {
+  Object.assign(localFormData.value, newVal)
+}, { immediate: true, deep: true })
+
+const openModal = () => {
+  visible.value = true
+}
+
+const closeModal = () => {
+  visible.value = false
+}
+
+const addTag = () => {
+  if (selectedTag.value && !localFormData.value.tags.includes(selectedTag.value)) {
+    localFormData.value.tags.push(selectedTag.value)
+  }
+  selectedTag.value = ''
+}
+
+const removeTag = (index) => {
+  localFormData.value.tags.splice(index, 1)
+}
+
+const handleSubmit = () => {
+  props.onSubmit(localFormData.value)
+}
+
+const loadOptions = async () => {
+  const res = await request.get('/api/picture/get/recommend')
+  if (res?.code === 200) {
+    const categories = res.data.categories || []
+    const tags = res.data.tags || []
+    
+    categoryOptions.value = categories.map(c => ({ label: c, value: c }))
+    tagOptions.value = tags.map(t => ({ label: t, value: t }))
+  }
+}
+
+onMounted(() => {
+  loadOptions()
+})
+
 defineExpose({
-    openModal,
-    closeModal,
+  openModal,
+  closeModal
 })
 </script>
 
 <style scoped>
-/* 表单区域 */
 .form-section {
-    animation: fadeInUp 0.6s ease-out;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
+  animation: fadeInUp 0.4s ease;
 }
 
 @keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-/* 表单样式 */
-.form-item-custom {
-    margin-bottom: 16px;
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* 标签输入框后的间距 - 精确48px */
-.form-item-custom:nth-last-child(2) {
-    margin-bottom: 48px;
+.section-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.form-item-custom :deep(.ant-form-item-label) {
-    padding-bottom: 8px;
+.card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.form-item-custom :deep(.ant-form-item-label > label) {
-    font-size: 15px;
-    font-weight: 500;
-    color: #34495e;
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
 }
 
-/* 输入框样式 */
-.custom-input :deep(.ant-input),
-.custom-textarea :deep(.ant-input) {
-    border-radius: 8px;
-    border: 2px solid #e1e8ed;
-    transition: all 0.3s ease;
-    font-size: 15px;
+.icon {
+  font-size: 22px;
 }
 
-.custom-input :deep(.ant-input):hover,
-.custom-textarea :deep(.ant-input):hover {
-    border-color: #4a5568;
+.card-desc {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  margin: 0;
 }
 
-.custom-input :deep(.ant-input):focus,
-.custom-input :deep(.ant-input-focused),
-.custom-textarea :deep(.ant-input):focus,
-.custom-textarea :deep(.ant-input-focused) {
-    border-color: #2d3748;
-    box-shadow: 0 0 0 3px rgba(45, 55, 72, 0.1);
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-/* 选择框样式 */
-.custom-select :deep(.ant-select-selector) {
-    border-radius: 8px;
-    border: 2px solid #e1e8ed;
-    transition: all 0.3s ease;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.custom-select :deep(.ant-select-selector):hover {
-    border-color: #4a5568;
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
-.custom-select :deep(.ant-select-focused .ant-select-selector) {
-    border-color: #2d3748;
-    box-shadow: 0 0 0 3px rgba(45, 55, 72, 0.1);
+.form-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-tertiary);
 }
 
-/* 提交按钮 */
-.submit-item {
-    margin-top: 0;
-    margin-bottom: 0;
-    flex-shrink: 0;
+.tags-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  min-height: 48px;
+  align-items: center;
 }
 
-.submit-btn {
-    height: 44px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    background: #2d3748;
-    border: none;
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(45, 55, 72, 0.2);
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+.tag-input-wrapper {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
 }
 
-.submit-btn:hover {
-    background: #1a202c;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(45, 55, 72, 0.3);
+.tag-select {
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  min-width: 120px;
 }
 
-.submit-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 8px rgba(45, 55, 72, 0.2);
+.tag-select:focus {
+  border-color: var(--accent-primary);
+}
+
+.tag-input {
+  flex: 1;
+  min-width: 100px;
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.tag-input:focus {
+  border-color: var(--accent-primary);
+}
+
+.tags-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  min-height: 48px;
+}
+
+.tag-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--accent-primary);
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.tag-remove {
+  background: none;
+  border: none;
+  color: var(--accent-primary);
+  cursor: pointer;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tag-select {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
 }
 
 .btn-icon {
-    font-size: 18px;
+  margin-right: 4px;
 }
 </style>
