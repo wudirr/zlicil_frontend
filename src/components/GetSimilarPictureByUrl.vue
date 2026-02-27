@@ -2,56 +2,76 @@
     <div id="getSimilarPicturePage">
         <div style="text-align: center; margin-bottom: 16px;">
             <h1 class="title">以图搜图</h1>
-            <h3>该功能还待优化,出现某些图片搜索不到属于正常情况</h3>
-            <div style="margin-top: 16px;"></div>
-            <a-input-search v-model:value="url" placeholder="请输入图片url" enter-button="搜索" size="large" 
-                @search="getSimilar" @press-enter="getSimilar" :allow-clear="true" style="width: 666px">
-                <template #clearIcon>
-                    <DeleteOutlined />
-                </template></a-input-search>
-            <div style="margin-top: 5px;"></div>
+            <p class="subtitle">该功能还待优化,出现某些图片搜索不到属于正常情况</p>
+            <div class="search-wrapper">
+                <AppInput 
+                    v-model="url" 
+                    placeholder="请输入图片url" 
+                    size="large"
+                    @keydownEnter="getSimilar"
+                    :allow-clear="true"
+                >
+                    <template #prefix>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </template>
+                    <template #suffix>
+                        <AppButton type="primary" size="small" @click="getSimilar">
+                            搜索
+                        </AppButton>
+                    </template>
+                </AppInput>
+            </div>
         </div>
-        <h3 style="font-size: 22px;" v-if="pictureUrl">原图:</h3>
-        <div style="margin-top: 16px;"></div>
-        <div style="margin-left: 22px;">
-            <a-image :src="pictureUrl" style="width: 512px; " />
+        <div class="original-section" v-if="pictureUrl">
+            <h3>原图:</h3>
+            <img :src="pictureUrl" class="original-image" alt="原图" />
         </div>
-        <div style="margin-top: 16px; font-size: 22px;" v-if="pictureUrl">
-            <h3>相似图片:</h3>
+        
+        <h3 class="similar-section-title" v-if="pictureUrl">相似图片:</h3>
+        
+        <div v-if="loading" class="loading-wrapper">
+            <span class="loading-text">加载中...</span>
         </div>
-        <a-list :grid="{ gutter: 16, xs: 2, sm: 2, md: 3, lg: 3, xl: 3, xxl: 4, xxxl: 3 }" v-if="pictureUrl"
-            :data-source="similarPictureList" :loading="loading">
-            <template #renderItem="{ item }">
-                <a-list-item>
-                    <a-card hoverable style="width: 600px" class="responsive-card tag-hover-card">
-                        <template #cover>
-                            <div class="image-container">
-                                <img alt="加载中" :src="item.thumbUrl || item.fromUrl" class="responsive-image" />
-                            </div>
-                            <!-- 悬停时显示的标签层 -->
-                            <div class="tags-overlay">
-                                <div class="tags-content">
-                                    <!-- 标签列表 -->
-                                    <div class="tag-list" v-if="item.tags && item.tags.length > 0">
-                                        <div class="tag-row">
-                                            <span v-for="(tag, index) in item.tags" :key="index" class="tag-item">
-                                                {{ tag }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <!-- 自定义前往按钮 -->
-                                    <div class="go-btn-container">
-                                        <button class="custom-go-btn" @click.stop="download(item.thumbUrl)">
-                                            <span class="btn-text">下载</span>
-                                        </button>
-                                    </div>
+        
+        <div v-else-if="similarPictureList.length > 0" class="similar-grid">
+            <div 
+                v-for="(item, index) in similarPictureList" 
+                :key="item.id"
+                class="similar-card"
+                @click="goToDetail(item.id)"
+                :style="{ animationDelay: `${index * 0.08}s` }"
+            >
+                <div class="similar-image-wrapper">
+                    <img :src="item.thumbUrl || item.fromUrl" :alt="item.name" />
+                    <div class="similar-overlay">
+                        <div class="hover-content">
+                            <div class="tags-section" v-if="item.tags && item.tags.length > 0">
+                                <div class="tags-wrapper">
+                                    <span 
+                                        v-for="(tag, idx) in (item.tags || []).slice(0, 3)" 
+                                        :key="idx" 
+                                        class="tag"
+                                    >
+                                        {{ tag }}
+                                    </span>
                                 </div>
                             </div>
-                        </template>
-                    </a-card>
-                </a-list-item>
-            </template>
-        </a-list>
+                            <div class="action-buttons">
+                                <a :href="item.fromUrl" target="_blank" class="view-btn" @click.stop>
+                                    <span class="btn-text">跳转</span>
+                                </a>
+                                <button class="view-btn" @click.stop="download(item.thumbUrl)">
+                                    <span class="btn-text">下载</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -60,7 +80,12 @@ import { downloadImage } from '@/common/downloadUtil';
 import request from '@/common/request';
 import { message } from 'ant-design-vue';
 import { onMounted, ref } from 'vue';
-import { DeleteOutlined } from '@ant-design/icons-vue';
+import { useRouter } from 'vue-router';
+import AppInput from '@/components/ui/AppInput.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+
+const router = useRouter();
+
 const url = ref('');
 const pictureUrl = ref();
 const similarPictureList = ref([]);
@@ -84,258 +109,281 @@ const getSimilar = async () => {
 const download = (url) => {
     downloadImage(url, '相似图片')
 }
+
+const goToDetail = (id) => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    router.push(`/picture/${id}`)
+}
 </script>
 
 <style scoped>
 .title {
     text-align: center;
-    margin-bottom: 32px;
-    text-shadow: 1px 1px 2px rgb(204, 198, 198), 0 0 25px rgb(225, 225, 245), 0 0 5px rgb(167, 167, 247);
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
 }
 
-/* 卡片样式 */
-.responsive-card {
+.subtitle {
+    text-align: center;
+    margin-bottom: 24px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text-tertiary);
+}
+
+.search-wrapper {
+    display: flex;
+    justify-content: center;
+    max-width: 666px;
+    margin: 0 auto;
+}
+
+.search-wrapper :deep(.app-input) {
     width: 100%;
-    max-width: 100%;
-    height: 100%;
-    transition: transform 0.3s ease;
 }
 
-/* 图片容器保持宽高比 */
-.image-container {
+.similar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+}
+
+@media (max-width: 1400px) {
+    .similar-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .similar-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .similar-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.similar-card {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-secondary);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-medium);
+    cursor: pointer;
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.similar-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.similar-image-wrapper {
     position: relative;
     width: 100%;
     padding-bottom: 75%;
-    /* 4:3比例，可根据需要调整 */
     overflow: hidden;
 }
 
-.responsive-image {
+.similar-image-wrapper img {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: all var(--transition-slow), filter var(--transition-medium);
 }
 
-/* 为卡片容器添加悬停动画效果 */
-.ant-card {
-    width: 100%;
-    height: 100%;
-    transform: translateY(5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-    border-radius: 8px;
-    overflow: hidden;
+.similar-card:hover .similar-image-wrapper img {
+    filter: blur(8px);
+    transform: scale(1.15);
 }
 
-/* 鼠标悬停时的状态 */
-.ant-card:hover {
-    transform: translateY(0);
-    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
-}
-
-/* 悬停时图片可以略微放大 */
-.ant-card:hover .responsive-image {
-    transform: scale(1.03);
-}
-
-/* 确保列表网格自适应 */
-.ant-list-grid .ant-col {
-    display: flex;
-}
-
-/* ====== 标签悬停效果 ====== */
-.tag-hover-card .image-container {
-    position: relative;
-    overflow: hidden;
-}
-
-/* 标签遮罩层 - 默认隐藏 */
-.tags-overlay {
+.similar-overlay {
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.75);
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    right: 0;
+    bottom: 0;
     display: flex;
     align-items: center;
-    /* 垂直居中 */
     justify-content: center;
-    /* 水平居中 */
     padding: 20px;
-    box-sizing: border-box;
-    backdrop-filter: blur(3px);
+    background: var(--card-overlay);
+    opacity: 0;
+    transition: opacity var(--transition-medium);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
 }
 
-/* 悬停时显示标签层 */
-.tag-hover-card:hover .tags-overlay {
+.similar-card:hover .similar-overlay {
     opacity: 1;
 }
 
-/* 标签内容容器 - 居中显示 */
-.tags-content {
-    width: 100%;
-    max-width: 90%;
-    color: white;
+.hover-content {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
-    /* 标签和按钮之间的间距 */
+    gap: 14px;
+    text-align: center;
+    pointer-events: auto;
 }
 
-/* 标签列表容器 */
-.tag-list {
+.tags-section {
     width: 100%;
     display: flex;
     justify-content: center;
 }
 
-/* 标签行 */
-.tag-row {
+.tags-wrapper {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     justify-content: center;
-    max-width: 100%;
+    gap: 6px;
 }
 
-/* 单个标签样式 */
-.tag-item {
-    background-color: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: white;
-    font-size: 13px;
-    padding: 6px 14px;
-    border-radius: 20px;
-    backdrop-filter: blur(4px);
-    transition: all 0.2s ease;
-    font-weight: 400;
-    white-space: nowrap;
-    cursor: default;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+.tag {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 5px 12px;
+    border-radius: 6px;
+    transition: all var(--transition-fast);
+    letter-spacing: 0.3px;
 }
 
-.tag-item:hover {
-    background-color: rgba(255, 255, 255, 0.25);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* 更多标签指示器 */
-.more-tags {
-    background-color: rgba(24, 144, 255, 0.7) !important;
-    border-color: rgba(24, 144, 255, 0.5) !important;
-}
-
-/* 自定义前往按钮容器 */
-.go-btn-container {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-/* 自定义前往按钮样式 - 磨砂毛玻璃效果 */
-.custom-go-btn {
-    background: rgba(255, 255, 255, 0.15);
-    /* 半透明白色背景 */
-    backdrop-filter: blur(10px) saturate(180%);
-    /* 毛玻璃效果 */
-    -webkit-backdrop-filter: blur(10px) saturate(180%);
-    /* Safari兼容 */
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    /* 半透明边框 */
-    border-radius: 30px;
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
-    padding: 12px 32px;
-    cursor: pointer;
+.category-section {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    min-width: 140px;
-    box-shadow:
-        0 4px 20px rgba(0, 0, 0, 0.15),
-        /* 外层阴影 */
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    /* 内层高光 */
-    position: relative;
-    overflow: hidden;
 }
 
-/* 按钮发光效果 */
-.custom-go-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(255, 255, 255, 0.1),
-            transparent);
-    transition: left 0.6s ease;
+.category-text {
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
-/* 按钮悬停效果 */
-.custom-go-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
-    /* 悬停时更亮 */
-    backdrop-filter: blur(12px) saturate(200%);
-    -webkit-backdrop-filter: blur(12px) saturate(200%);
-    border-color: rgba(255, 255, 255, 0.4);
+.view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 28px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: white;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    letter-spacing: 0.5px;
+}
+
+.view-btn:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
     transform: translateY(-2px);
-    box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow: 0 6px 20px rgba(225, 112, 85, 0.35);
 }
 
-.custom-go-btn:hover::before {
-    left: 100%;
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
 }
 
-/* 按钮点击效果 */
-.custom-go-btn:active {
-    transform: translateY(0);
-    background: rgba(255, 255, 255, 0.2);
-    transition: transform 0.1s ease;
+.action-buttons .view-btn {
+    text-decoration: none;
 }
 
-/* 按钮文字 */
-.btn-text {
-    letter-spacing: 1px;
-    position: relative;
-    z-index: 1;
+.btn-arrow {
+    font-size: 12px;
+    transition: transform var(--transition-fast);
 }
 
-/* 响应式调整 */
-@media (max-width: 768px) {
-    .custom-go-btn {
-        padding: 10px 24px;
-        font-size: 14px;
-        min-width: 120px;
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+.view-btn:hover .btn-arrow {
+    transform: translateX(3px);
+}
+
+.original-image {
+    max-width: 512px;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    margin-left: 22px;
+}
+
+.original-section {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+.original-section h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 16px 22px;
+}
+
+.similar-section-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px 0;
+}
+
+.loading-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+}
+
+.loading-text {
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--text-tertiary);
+}
+
+@media (max-width: 640px) {
+    .original-image {
+        margin-left: 0;
+        max-width: 100%;
     }
-}
-
-@media (max-width: 480px) {
-    .custom-go-btn {
-        padding: 8px 20px;
-        font-size: 13px;
-        min-width: 100px;
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
+    
+    .original-section h3 {
+        margin-left: 0;
     }
 }
 </style>

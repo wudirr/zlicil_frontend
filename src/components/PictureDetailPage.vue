@@ -34,6 +34,18 @@
           <h1 class="picture-title">{{ pictureVO.name }}</h1>
           <p class="picture-introduction">{{ pictureVO.introduction || '暂无简介' }}</p>
           
+          <div class="info-tags" v-if="pictureVO.tags && pictureVO.tags.length > 0">
+            <span class="info-label">标签</span>
+            <div class="info-tags-list">
+              <span v-for="tag in pictureVO.tags" :key="tag" class="info-tag">{{ tag }}</span>
+            </div>
+          </div>
+          
+          <div class="info-category" v-if="pictureVO.category">
+            <span class="info-label">分类</span>
+            <span class="info-category-tag">{{ pictureVO.category }}</span>
+          </div>
+          
           <div class="info-stats">
             <div class="stat-item">
               <span class="stat-label">格式</span>
@@ -62,18 +74,6 @@
                 {{ pictureVO.picColor }}
               </span>
             </div>
-          </div>
-          
-          <div class="tags-section" v-if="pictureVO.tags && pictureVO.tags.length > 0">
-            <span class="tags-label">标签</span>
-            <div class="tags-list">
-              <span v-for="tag in pictureVO.tags" :key="tag" class="tag">{{ tag }}</span>
-            </div>
-          </div>
-          
-          <div class="category-section" v-if="pictureVO.category">
-            <span class="category-label">分类</span>
-            <span class="category-tag">{{ pictureVO.category }}</span>
           </div>
           
           <div class="action-buttons">
@@ -317,6 +317,7 @@ const deletePicture = async () => {
 }
 
 const goToDetail = (id) => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
   router.push(`/picture/${id}`)
 }
 </script>
@@ -692,6 +693,50 @@ const goToDetail = (id) => {
   color: var(--text-secondary);
   line-height: 1.6;
   margin: 0;
+}
+
+.info-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.info-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.info-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.info-tag {
+  padding: 6px 14px;
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--accent-primary);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.info-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.info-category-tag {
+  padding: 6px 14px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .info-stats {
