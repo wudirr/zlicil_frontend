@@ -353,11 +353,6 @@ const handleSave = async () => {
 .rules-content:last-child {
   margin-bottom: 0;
 }
-
-.form-card {
-  
-}
-
 .form-title {
   font-family: var(--font-display);
   font-size: 18px;

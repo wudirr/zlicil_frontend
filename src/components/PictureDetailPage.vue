@@ -2,15 +2,13 @@
   <div id="pictureDetailPage">
     <div class="detail-layout">
       <div class="detail-main">
-        <div class="image-viewer">
-          <div class="image-container" @click="showFullscreen = true">
-            <img 
-              :src="pictureVO.url" 
-              :alt="pictureVO.name"
-              class="main-image"
-            />
-            <div class="image-shadow"></div>
-          </div>
+        <div class="image-viewer" @click="showFullscreen = true">
+          <img 
+            :src="pictureVO.url" 
+            :alt="pictureVO.name"
+            class="main-image"
+          />
+          <div class="image-shadow"></div>
           <button class="zoom-hint">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10 5a5 5 0 100 10 5 5 0 000-10zM8.5 8.5a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"/>
@@ -21,9 +19,9 @@
         </div>
       </div>
       
-      <aside class="detail-sidebar">
+      <aside class="detail-sidebar" style="margin-top: 28px;">
         <div class="info-card">
-          <div class="author-section">
+          <div class="author-row">
             <img :src="user.userAvatar" :alt="user.userName" class="author-avatar" />
             <div class="author-info">
               <span class="author-name">{{ user.userName }}</span>
@@ -32,21 +30,17 @@
           </div>
           
           <h1 class="picture-title">{{ pictureVO.name }}</h1>
-          <p class="picture-introduction">{{ pictureVO.introduction || '暂无简介' }}</p>
           
-          <div class="info-tags" v-if="pictureVO.tags && pictureVO.tags.length > 0">
-            <span class="info-label">标签</span>
-            <div class="info-tags-list">
-              <span v-for="tag in pictureVO.tags" :key="tag" class="info-tag">{{ tag }}</span>
+          <p class="picture-introduction" v-if="pictureVO.introduction">{{ pictureVO.introduction }}</p>
+          
+          <div class="meta-row" v-if="pictureVO.category || (pictureVO.tags && pictureVO.tags.length > 0)">
+            <span class="category-tag" v-if="pictureVO.category">{{ pictureVO.category }}</span>
+            <div class="tags-row" v-if="pictureVO.tags && pictureVO.tags.length > 0">
+              <span v-for="tag in pictureVO.tags.slice(0, 4)" :key="tag" class="tag">{{ tag }}</span>
             </div>
           </div>
           
-          <div class="info-category" v-if="pictureVO.category">
-            <span class="info-label">分类</span>
-            <span class="info-category-tag">{{ pictureVO.category }}</span>
-          </div>
-          
-          <div class="info-stats">
+          <div class="stats-grid">
             <div class="stat-item">
               <span class="stat-label">格式</span>
               <span class="stat-value">{{ pictureVO.picFormat }}</span>
@@ -57,7 +51,7 @@
             </div>
             <div class="stat-item">
               <span class="stat-label">分辨率</span>
-              <span class="stat-value">{{ pictureVO.picWidth }} × {{ pictureVO.picHeight }}</span>
+              <span class="stat-value">{{ pictureVO.picWidth }}×{{ pictureVO.picHeight }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-label">宽高比</span>
@@ -76,9 +70,9 @@
             </div>
           </div>
           
-          <div class="action-buttons">
+          <div class="action-row">
             <button class="action-btn action-btn--primary" @click="download">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
@@ -86,7 +80,7 @@
               <span>下载</span>
             </button>
             <button class="action-btn" @click="doShare">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="18" cy="5" r="3"/>
                 <circle cx="6" cy="12" r="3"/>
                 <circle cx="18" cy="19" r="3"/>
@@ -95,46 +89,21 @@
               </svg>
               <span>分享</span>
             </button>
-            <a href="https://github.com/wudirr" target="_blank" class="action-btn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
-              </svg>
-              <span>赞助</span>
-            </a>
           </div>
           
-          <div class="management-buttons" v-if="canEdit || canDelete">
+          <div class="manage-row" v-if="canEdit || canDelete">
             <button v-if="canEdit" class="manage-btn" @click="doEdit">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z"/>
               </svg>
               编辑
             </button>
             <button v-if="canDelete" class="manage-btn danger" @click="doDelete">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M5 2V1h6v1h4v1h-1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V3H1V2h4zm1 2v9h2V4H6zm4 0v9h2V4h-2z"/>
               </svg>
               删除
             </button>
-          </div>
-          
-          <div class="brand-card">
-            <div class="brand-icon">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
-                <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
-                <path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="brand-text">
-              <div class="brand-title">视觉艺术馆</div>
-              <div class="brand-tagline">AI智能视觉识别 · 高清艺术画廊</div>
-            </div>
-            <a href="https://github.com/wudirr" target="_blank" class="brand-link">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
-              </svg>
-            </a>
           </div>
         </div>
       </aside>
@@ -336,16 +305,21 @@ const goToDetail = (id) => {
   margin: 0 auto;
 }
 
+.detail-main {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 200px);
+}
+
+.detail-sidebar {
+  width: 420px;
+  flex-shrink: 0;
+  align-self: start;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.detail-main {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  min-width: 0;
 }
 
 .image-viewer {
@@ -353,22 +327,24 @@ const goToDetail = (id) => {
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-secondary);
-}
-
-.image-container {
-  position: relative;
-  cursor: zoom-in;
-  width: 100%;
+  max-width: 100%;
+  max-height: 70vh;
+  display: flex;
+  justify-content: center;
 }
 
 .main-image {
-  width: 100%;
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
   height: auto;
-  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  transform-origin: center center;
   transition: transform 0.5s ease;
 }
 
-.image-container:hover .main-image {
+.image-viewer:hover .main-image {
   transform: scale(1.02);
 }
 
@@ -634,27 +610,29 @@ const goToDetail = (id) => {
 }
 
 .detail-sidebar {
+  width: 340px;
+  flex-shrink: 0;
   height: fit-content;
 }
 
 .info-card {
   background: var(--bg-secondary);
   border-radius: var(--radius-lg);
-  padding: 28px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
-.author-section {
+.author-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .author-avatar {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--border-color);
@@ -663,25 +641,25 @@ const goToDetail = (id) => {
 .author-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .author-name {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .author-label {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-tertiary);
 }
 
 .picture-title {
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0;
   line-height: 1.3;
@@ -689,61 +667,48 @@ const goToDetail = (id) => {
 
 .picture-introduction {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 0;
 }
 
-.info-tags {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.info-label {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-tertiary);
-}
-
-.info-tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.info-tag {
-  padding: 6px 14px;
-  background: rgba(249, 115, 22, 0.1);
-  color: var(--accent-primary);
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.info-category {
+.meta-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.info-category-tag {
-  padding: 6px 14px;
+.category-tag {
+  padding: 4px 10px;
   background: var(--bg-tertiary);
-  color: var(--text-primary);
-  border-radius: 20px;
-  font-size: 13px;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 500;
 }
 
-.info-stats {
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 4px 10px;
+  background: rgba(249, 115, 22, 0.1);
+  color: var(--accent-primary);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  padding: 20px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 14px;
   background: var(--bg-tertiary);
   border-radius: var(--radius-md);
 }
@@ -751,16 +716,16 @@ const goToDetail = (id) => {
 .stat-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-tertiary);
 }
 
 .stat-value {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
 }
@@ -768,14 +733,90 @@ const goToDetail = (id) => {
 .color-value {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .color-swatch {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   border-radius: 4px;
   border: 1px solid var(--border-color);
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.action-btn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+.action-btn--primary {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary) 100%);
+  border-color: var(--accent-primary);
+  color: white;
+}
+
+.action-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+}
+
+.manage-row {
+  display: flex;
+  gap: 10px;
+}
+
+.manage-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.manage-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.manage-btn.danger {
+  color: #ef4444;
+}
+
+.manage-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
 }
 
 .tags-section, .category-section {
@@ -787,32 +828,6 @@ const goToDetail = (id) => {
 .tags-label, .category-label {
   font-size: 13px;
   color: var(--text-tertiary);
-}
-
-.tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tag {
-  padding: 6px 14px;
-  background: rgba(225, 112, 85, 0.1);
-  color: var(--accent-primary);
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.category-tag {
-  display: inline-flex;
-  padding: 6px 14px;
-  background: rgba(116, 185, 255, 0.15);
-  color: #74b9ff;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  width: fit-content;
 }
 
 .action-buttons {
@@ -863,42 +878,6 @@ const goToDetail = (id) => {
 
 .action-btn svg {
   flex-shrink: 0;
-}
-
-.management-buttons {
-  display: flex;
-  gap: 12px;
-}
-
-.manage-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-family: var(--font-body);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.manage-btn:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.manage-btn.danger {
-  color: #ef4444;
-}
-
-.manage-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: #ef4444;
 }
 
 .brand-card {
@@ -1071,21 +1050,34 @@ const goToDetail = (id) => {
 
 @media (max-width: 1400px) {
   .detail-layout {
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: 1fr 380px;
     gap: 24px;
+  }
+  
+  .detail-sidebar {
+    width: 380px;
   }
 }
 
 @media (max-width: 1200px) {
   .detail-layout {
-    grid-template-columns: 1fr 280px;
+    grid-template-columns: 1fr;
     gap: 20px;
+  }
+  
+  .detail-main {
+    min-height: auto;
+  }
+  
+  .detail-sidebar {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
   }
 }
 
 @media (max-width: 1024px) {
   .detail-layout {
-    grid-template-columns: 1fr;
     gap: 24px;
   }
   
