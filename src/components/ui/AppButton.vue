@@ -1,5 +1,6 @@
 <template>
-  <button 
+  <component 
+    :is="href ? 'a' : 'button'"
     class="app-button" 
     :class="[
       `app-button--${type}`,
@@ -7,6 +8,8 @@
       { 'app-button--loading': loading, 'app-button--block': block }
     ]"
     :disabled="disabled || loading"
+    :href="href"
+    :target="target"
     @click="handleClick"
   >
     <span class="app-button__loader" v-if="loading">
@@ -17,7 +20,7 @@
     <span class="app-button__content" :class="{ 'app-button__content--hidden': loading }">
       <slot></slot>
     </span>
-  </button>
+  </component>
 </template>
 
 <script setup>
@@ -41,6 +44,14 @@ const props = defineProps({
   block: {
     type: Boolean,
     default: false
+  },
+  href: {
+    type: String,
+    default: ''
+  },
+  target: {
+    type: String,
+    default: '_self'
   }
 })
 
@@ -61,6 +72,7 @@ const handleClick = (e) => {
   gap: 8px;
   font-family: var(--font-body);
   font-weight: 500;
+  text-decoration: none;
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition-base);
@@ -130,6 +142,20 @@ const handleClick = (e) => {
   border-color: var(--text-tertiary);
 }
 
+.app-button--link {
+  background: transparent;
+  color: var(--accent-primary);
+  border: none;
+  box-shadow: none;
+}
+
+.app-button--link:hover:not(:disabled) {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  transform: none;
+  box-shadow: none;
+}
+
 .app-button--success {
   background: linear-gradient(135deg, var(--accent-success) 0%, #00a87d 100%);
   color: white;
@@ -150,6 +176,17 @@ const handleClick = (e) => {
 .app-button--danger:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+}
+
+.app-button--warning {
+  background: #f59e0b;
+  border: none;
+  color: white;
+}
+
+.app-button--warning:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
 }
 
 .app-button--block {
@@ -206,5 +243,10 @@ const handleClick = (e) => {
 
 [data-theme="dark"] .app-button--danger {
   box-shadow: 0 2px 12px rgba(255, 107, 107, 0.25);
+}
+
+[data-theme="light"] .app-button--danger,
+[data-theme="light"] .app-button--warning {
+  color: #1a1a1a;
 }
 </style>

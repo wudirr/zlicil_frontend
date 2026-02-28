@@ -32,12 +32,28 @@
         <span class="username">{{ userStore.loginUser.userName ?? '未登录' }}</span>
         
         <div class="user-dropdown" v-if="showUserMenu" @click.stop>
+          <button class="dropdown-item" @click="toUserProfile">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            个人中心
+          </button>
           <button class="dropdown-item" @click="toPicture">
-            <span class="dropdown-icon">🖼️</span>
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
             我的图库
           </button>
+          <div class="dropdown-divider"></div>
           <button class="dropdown-item" @click="logOut">
-            <span class="dropdown-icon">🚪</span>
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
             退出登录
           </button>
         </div>
@@ -98,6 +114,11 @@ onMounted(async () => {
 })
 
 const router = useRouter();
+
+const toUserProfile = () => {
+  showUserMenu.value = false;
+  router.push('/user/profile');
+}
 
 const toPicture = async () => {
   showUserMenu.value = false;
@@ -325,8 +346,17 @@ router.afterEach((to, from, next) => {
   background: var(--bg-tertiary);
 }
 
+.dropdown-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 6px 0;
+}
+
 .dropdown-icon {
-  font-size: 16px;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  flex-shrink: 0;
 }
 
 @media (max-width: 768px) {

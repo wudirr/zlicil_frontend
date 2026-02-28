@@ -3,6 +3,7 @@ import roleEnum from './roleEnum';
 import UserLayOut from '@/layout/UserLayOut.vue';
 import UserLoginPage from '@/components/UserLoginPage.vue';
 import UserRegisterPage from '@/components/UserRegisterPage.vue';
+import UserProfilePage from '@/components/UserProfilePage.vue';
 import ManagerUserPage from '@/components/ManagerUserPage.vue';
 import {
     HomeOutlined,
@@ -184,6 +185,12 @@ const routes = [{
                 name: '注册界面',
                 is_hidden: true,
                 component: UserRegisterPage,
+            },
+            {
+                path: '/user/profile',
+                name: '个人中心',
+                is_hidden: true,
+                component: UserProfilePage,
             },
         ]
     },

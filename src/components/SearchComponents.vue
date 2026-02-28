@@ -55,39 +55,48 @@
               class="tag-input"
             />
           </div>
+          </div>
+          
+          <div class="search-actions">
+            <AppButton type="primary" @click="handleSearch">
+              搜索
+            </AppButton>
+            <AppButton type="secondary" @click="handleReset">
+              重置
+            </AppButton>
+          </div>
         </div>
-      </div>
-      
-      <div class="search-row">
-        <AppInput 
-          v-model.number="localParams.picWidth" 
-          type="number"
-          placeholder="宽度"
-          @keydown.enter="handleSearch"
-        />
         
-        <AppInput 
-          v-model.number="localParams.picHeight" 
-          type="number"
-          placeholder="高度"
-          @keydown.enter="handleSearch"
-        />
-        
-        <AppDatePicker
-          v-model="dateRange"
-          label="编辑时间"
-        />
-        
-        <div class="search-actions">
-          <AppButton type="primary" @click="handleSearch">
-            搜索
-          </AppButton>
-          <AppButton type="secondary" @click="handleReset">
-            重置
-          </AppButton>
+        <Transition name="fade">
+        <div class="search-row advanced-row" v-if="showAdvanced">
+          <AppInput 
+            v-model="localParams.picWidth" 
+            type="number"
+            placeholder="宽度"
+            @keydown.enter="handleSearch"
+          />
+          
+          <AppInput 
+            v-model="localParams.picHeight" 
+            type="number"
+            placeholder="高度"
+            @keydown.enter="handleSearch"
+          />
+          
+          <AppDatePicker
+            v-model="dateRange"
+            label="编辑时间"
+          />
         </div>
-      </div>
+      </Transition>
     </div>
+    
+    <button class="advanced-toggle" @click="showAdvanced = !showAdvanced">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline :points="showAdvanced ? '18 15 12 9 6 15' : '6 9 12 15 18 9'"/>
+      </svg>
+      {{ showAdvanced ? '收起' : '高级' }}
+    </button>
   </div>
 </template>
 
@@ -131,6 +140,7 @@ const tagOptions = ref([])
 const dateRange = ref([])
 const selectedTag = ref('')
 const newTag = ref('')
+const showAdvanced = ref(false)
 
 const addCustomTag = () => {
   if (newTag.value && !localParams.tags.includes(newTag.value)) {
@@ -304,6 +314,41 @@ onMounted(() => {
   gap: 12px;
   flex: 0 0 auto !important;
   min-width: auto;
+}
+
+.advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.advanced-toggle:hover {
+  color: var(--accent-primary);
+}
+
+.advanced-row {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
 }
 
 @media (max-width: 640px) {

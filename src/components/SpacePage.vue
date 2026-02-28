@@ -88,8 +88,8 @@
         @change="pageChange" />
     </div>
 
-    <AppModal v-model="showBatchEdit" title="批量large">
-      编辑" size="<div class="batch-form">
+    <AppModal v-model="showBatchEdit" title="批量修改">
+      <div class="batch-form">
         <AppInput v-model="batchForm.name" label="名称" placeholder="名称{序号}  比如name{序号} -> name{1}....name{2}">
           <template #hint>
             <span class="input-hint">使用 {序号} 批量命名</span>

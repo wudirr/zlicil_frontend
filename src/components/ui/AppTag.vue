@@ -135,6 +135,37 @@ const handleClick = () => {
   color: #74b9ff;
 }
 
+.app-tag--green {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.app-tag--orange {
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+  border-color: rgba(249, 115, 22, 0.3);
+}
+
+.app-tag--cyan {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border-color: rgba(6, 182, 212, 0.3);
+}
+
+.app-tag--gold {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.2) 0%, rgba(234, 179, 8, 0.1) 100%);
+  color: #eab308;
+  border-color: rgba(234, 179, 8, 0.4);
+  font-weight: 600;
+}
+
+.app-tag :deep(.tag-icon) {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+}
+
 .app-tag--checked {
   background: linear-gradient(135deg, var(--accent-primary) 0%, #c75b45 100%) !important;
   color: white !important;

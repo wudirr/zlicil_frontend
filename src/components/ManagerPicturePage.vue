@@ -31,21 +31,30 @@
     </div>
     
     <div class="table-container">
-      <AppTable :columns="columns" :data="data" :loading="loading" @row-click="handleRowClick">
+      <AppTable :columns="columns" :data="data" :loading="loading">
         <template #name="{ record }">
-          <span class="cell-name">{{ record.name }}</span>
+          <div class="tooltip-wrapper">
+            <span class="cell-name">{{ record.name }}</span>
+            <div class="tooltip-content">{{ record.name }}</div>
+          </div>
         </template>
         
         <template #introduction="{ record }">
-          <span class="cell-intro">{{ record.introduction || '暂无描述' }}</span>
+          <div class="tooltip-wrapper">
+            <span class="cell-intro">{{ record.introduction || '暂无描述' }}</span>
+            <div class="tooltip-content">{{ record.introduction || '暂无描述' }}</div>
+          </div>
         </template>
         
         <template #userId="{ record }">
-          <span class="cell-id">{{ record.user?.id }}</span>
+          <div class="tooltip-wrapper">
+            <span class="cell-id">{{ record.user?.id }}</span>
+            <div class="tooltip-content">{{ record.user?.id }}</div>
+          </div>
         </template>
         
         <template #url="{ record }">
-          <div class="image-cell">
+          <div class="image-cell" @click="previewImage(record.url)">
             <img :src="record.url" alt="" />
           </div>
         </template>
@@ -76,15 +85,25 @@
               {{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}
             </AppTag>
             <p v-if="record.reviewMessage" class="review-msg">描述: {{ record.reviewMessage }}</p>
-            <span class="reviewer-id">审核人ID: {{ record.reviewerId || '-' }}</span>
+            <div class="tooltip-wrapper">
+              <span class="reviewer-id">审核人ID: {{ record.reviewerId || '-' }}</span>
+              <div class="tooltip-content" v-if="record.reviewerId">{{ record.reviewerId }}</div>
+            </div>
           </div>
         </template>
         
         <template #action="{ record }">
           <div class="action-cell">
             <AppButton 
+              size="small" 
+              @click.stop="handleGoToDetail(record.id)"
+            >
+              前往
+            </AppButton>
+            <AppButton 
               v-if="record.reviewStatus !== PIC_REVIEW_STATUS_ENUM.PASS"
               size="small" 
+              type="warning"
               @click.stop="handleReview(record.id, PIC_REVIEW_STATUS_ENUM.PASS)"
             >
               通过
@@ -115,6 +134,28 @@
         @change="handlePageChange"
       />
     </div>
+    
+    <AppModal v-model="showPreview" title="图片预览" size="large">
+      <div class="preview-content">
+        <img :src="previewUrl" alt="" />
+      </div>
+    </AppModal>
+    
+    <AppModal v-model="deleteModalVisible" title="确认删除" centered :width="400">
+      <div class="delete-modal-content">
+        <div class="warning-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+        <p>确定要删除这张图片吗？</p>
+        <p class="hint">此操作不可恢复，请谨慎操作</p>
+      </div>
+      <template #footer>
+        <AppButton @click="deleteModalVisible = false">取消</AppButton>
+        <AppButton type="danger" @click="confirmDelete">确认删除</AppButton>
+      </template>
+    </AppModal>
   </div>
 </template>
 
@@ -129,6 +170,17 @@ import AppSelect from '@/components/ui/AppSelect.vue'
 import AppTable from '@/components/ui/AppTable.vue'
 import AppTag from '@/components/ui/AppTag.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
+import AppModal from '@/components/ui/AppModal.vue'
+
+const showPreview = ref(false)
+const previewUrl = ref('')
+const deleteId = ref('')
+const deleteModalVisible = ref(false)
+
+const previewImage = (url) => {
+  previewUrl.value = url
+  showPreview.value = true
+}
 
 const columns = [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
@@ -216,16 +268,20 @@ const handleReview = async (id, reviewStatus, reviewMessage = '') => {
 }
 
 const handleDelete = async (id) => {
-  if (confirm('确定要删除这张图片吗？')) {
-    const res = await request.post('/api/picture/delete', { id })
-    if (res?.code === 200) {
-      loadData()
-    }
-  }
+  deleteId.value = id
+  deleteModalVisible.value = true
 }
 
-const handleRowClick = (record) => {
-  window.open(`/picture/${record.id}`, '_blank')
+const confirmDelete = async () => {
+  const res = await request.post('/api/picture/delete', { id: deleteId.value })
+  if (res?.code === 200) {
+    loadData()
+  }
+  deleteModalVisible.value = false
+}
+
+const handleGoToDetail = (id) => {
+  window.open(`/picture/${id}`, '_blank')
 }
 
 onMounted(() => {
@@ -297,17 +353,84 @@ onMounted(() => {
   white-space: nowrap;
 }
 
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  cursor: default;
+}
+
+.tooltip-wrapper .cell-name,
+.tooltip-wrapper .cell-intro,
+.tooltip-wrapper .cell-id {
+  max-width: 100%;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-fast);
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 8px;
+}
+
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--border-color);
+}
+
+.tooltip-wrapper:hover .tooltip-content {
+  opacity: 1;
+  visibility: visible;
+}
+
 .image-cell {
   width: 64px;
   height: 48px;
   border-radius: 4px;
   overflow: hidden;
+  cursor: pointer;
+}
+
+.image-cell:hover {
+  opacity: 0.8;
 }
 
 .image-cell img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.preview-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.preview-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
 }
 
 .tags-cell {
@@ -347,6 +470,12 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
+.action-cell :deep(.app-button:first-child) {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
 @media (max-width: 768px) {
   .page-header {
     flex-direction: column;
@@ -360,5 +489,28 @@ onMounted(() => {
   .search-row > * {
     width: 100%;
   }
+}
+
+.delete-modal-content {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.delete-modal-content .warning-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  color: #f59e0b;
+}
+
+.delete-modal-content p {
+  font-size: 18px;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.delete-modal-content .hint {
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 </style>

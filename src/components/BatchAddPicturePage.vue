@@ -23,7 +23,9 @@
             <a-form-item class="submit-item">
                 <a-button type="primary" html-type="submit" size="large" block class="submit-btn" :loading="loading"
                     @click="onSubmit">
-                    <span class="btn-icon">✨</span>
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/>
+                    </svg>
                     保存并提交
                 </a-button>
             </a-form-item>
