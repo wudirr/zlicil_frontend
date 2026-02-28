@@ -308,7 +308,7 @@ const goToDetail = (id) => {
 .detail-main {
   display: grid;
   place-items: center;
-  min-height: calc(100vh - 200px);
+  align-self: start;
 }
 
 .detail-sidebar {
