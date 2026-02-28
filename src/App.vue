@@ -1,5 +1,6 @@
 <template>
   <div id="App" :class="['app-container', { 'dark-mode': isDark }]">
+    <BackgroundImage />
     <template v-if="route.path.includes('/user') && !route.path.includes('/manager') ">
       <RouterView />
     </template>
@@ -12,6 +13,7 @@
 <script setup>
 import { useRoute } from 'vue-router';
 import BasicLayout from './layout/BasicLayout.vue';
+import BackgroundImage from '@/components/ui/BackgroundImage.vue';
 import index from '@/access/index'
 import { useThemeStore } from '@/stores/theme';
 import { storeToRefs } from 'pinia';
@@ -43,13 +45,13 @@ html {
 body {
   font-family: var(--font-body);
   color: var(--text-primary);
-  background: var(--bg-primary);
+  background: transparent;
   transition: background var(--transition-medium), color var(--transition-medium);
 }
 
 .app-container {
   min-height: 100vh;
-  background: var(--bg-primary);
+  background: transparent;
   transition: background var(--transition-medium);
 }
 

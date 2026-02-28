@@ -186,7 +186,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, watchEffect } from 'vue'
+import { ref, computed, watch, watchEffect, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import request from '@/common/request'
 import { formatSize } from '@/common/formatUtil'
@@ -194,6 +194,9 @@ import { downloadImage } from '@/common/downloadUtil'
 import { useUserLoginStore } from '@/stores/userLogin'
 import { SPACE_PERMISSION_ENUM } from '@/common/SpacePermission'
 import AppModal from '@/components/ui/AppModal.vue'
+import { useBackgroundImageStore } from '@/stores/backgroundImage'
+
+const bgStore = useBackgroundImageStore()
 
 const props = defineProps({
   id: {
@@ -227,6 +230,9 @@ const loadPicture = async () => {
     pictureVO.value = res.data
     user.value = res.data.user || {}
     permissionList.value = res.data.permissions || []
+    if (res.data.url) {
+      bgStore.setImage(res.data.url)
+    }
   }
 }
 

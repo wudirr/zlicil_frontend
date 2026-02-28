@@ -132,6 +132,9 @@ import { message } from 'ant-design-vue'
 import request from '@/common/request'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import { useBackgroundImageStore } from '@/stores/backgroundImage'
+
+const bgStore = useBackgroundImageStore()
 
 const props = defineProps({
   picture: {
@@ -187,6 +190,8 @@ const onImageLoad = () => {
 }
 
 const goToDetail = () => {
+  const imageUrl = props.picture.url || props.picture.fromUrl
+  bgStore.setImage(imageUrl)
   const path = props.spaceId 
     ? `/picture/${props.picture.id}?spaceId=${props.spaceId}`
     : `/picture/${props.picture.id}`

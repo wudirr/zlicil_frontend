@@ -108,13 +108,16 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUserLoginStore } from '@/stores/userLogin';
 import { message } from 'ant-design-vue';
 import request from '@/common/request';
 import myAxios from '@/common/myAxios';
 import AppButton from './ui/AppButton.vue';
+import { useBackgroundImageStore } from '@/stores/backgroundImage';
+
+const bgStore = useBackgroundImageStore();
 
 const router = useRouter();
 const userStore = useUserLoginStore();
@@ -144,6 +147,14 @@ onMounted(() => {
   userForm.userProfile = user.userProfile || '';
   userForm.userRole = user.userRole || '';
   userForm.userAvatar = user.userAvatar || '';
+  
+  if (userForm.userAvatar) {
+    bgStore.setImage(userForm.userAvatar);
+  }
+});
+
+onUnmounted(() => {
+  bgStore.clearImage();
 });
 
 const triggerUpload = () => {

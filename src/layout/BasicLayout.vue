@@ -33,7 +33,7 @@ import { useUserLoginStore } from '@/stores/userLogin';
 <style scoped>
 #basicLayout {
   min-height: 100vh;
-  background: var(--bg-primary);
+  background: transparent;
   transition: background var(--transition-medium);
 }
 
@@ -75,6 +75,8 @@ import { useUserLoginStore } from '@/stores/userLogin';
 .layout-content {
   flex: 1;
   min-width: 0;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
 }
 
 .layout-footer {

@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@oku-ui/motion": "^0.4.3",
     "ant-design-vue": "^4.2.6",
     "axios": "^1.13.3",
     "dayjs": "^1.11.19",
