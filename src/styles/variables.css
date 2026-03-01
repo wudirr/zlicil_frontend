@@ -64,3 +64,27 @@
   --glass-blur: 12px;
   --glass-opacity: 0.75;
 }
+
+.ant-select-dropdown {
+  background: rgba(30, 30, 40, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+.ant-select-dropdown .ant-select-item {
+  color: rgba(255, 255, 255, 0.7) !important;
+  border-radius: 8px !important;
+}
+
+.ant-select-dropdown .ant-select-item:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #FB923C !important;
+}
+
+.ant-select-dropdown .ant-select-item-option-selected {
+  background: rgba(249, 115, 22, 0.2) !important;
+  color: #FB923C !important;
+}
