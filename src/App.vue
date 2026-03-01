@@ -13,16 +13,30 @@
 <script setup>
 import { useRoute } from 'vue-router';
 import BasicLayout from './layout/BasicLayout.vue';
-import BackgroundImage from '@/components/ui/BackgroundImage.vue';
 import index from '@/access/index'
 import { useThemeStore } from '@/stores/theme';
 import { storeToRefs } from 'pinia';
-import { onMounted } from 'vue';
+import { onMounted, watch, nextTick } from 'vue';
+import { useBackgroundImageStore } from '@/stores/backgroundImage';
 
 const route = useRoute();
 const themeStore = useThemeStore();
 const { theme } = storeToRefs(themeStore);
 const isDark = theme.value === 'dark';
+const bgStore = useBackgroundImageStore();
+
+watch(() => bgStore.imageUrl, async (newUrl) => {
+  await nextTick();
+  const app = document.getElementById('App');
+  if (app) {
+    if (newUrl) {
+      app.classList.add('has-bg-image');
+      app.style.setProperty('--bg-image-url', `url(${newUrl})`);
+    } else {
+      app.classList.remove('has-bg-image');
+    }
+  }
+});
 
 onMounted(() => {
   themeStore.$patch({ theme: theme.value });
@@ -45,14 +59,23 @@ html {
 body {
   font-family: var(--font-body);
   color: var(--text-primary);
-  background: transparent;
+  background: var(--bg-primary);
   transition: background var(--transition-medium), color var(--transition-medium);
 }
 
 .app-container {
   min-height: 100vh;
-  background: transparent;
-  transition: background var(--transition-medium);
+  background-color: var(--bg-primary);
+  transition: background-color var(--transition-medium);
+}
+
+#App.has-bg-image {
+  background-image: var(--bg-image-url);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-blend-mode: overlay;
+  background-color: rgba(0, 0, 0, 0.4);
 }
 
 #App {
