@@ -394,7 +394,7 @@ const goToDetail = (id) => {
 
 .similar-section {
   padding: 24px;
-  background: var(--bg-secondary);
+  background: transparent;
   border-radius: var(--radius-lg);
   margin-top: 32px;
 }
@@ -443,8 +443,7 @@ const goToDetail = (id) => {
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--bg-secondary);
-  box-shadow: var(--shadow-sm);
+  background: transparent;
   transition: all var(--transition-medium);
   cursor: pointer;
   animation: slideUp 0.5s ease forwards;
@@ -453,7 +452,8 @@ const goToDetail = (id) => {
 
 .similar-card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
 }
 
 @keyframes slideUp {
@@ -519,7 +519,7 @@ const goToDetail = (id) => {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: var(--card-overlay);
+  background: rgba(0, 0, 0, 0.5);
   opacity: 0;
   transition: opacity var(--transition-medium);
   backdrop-filter: blur(8px);
@@ -660,14 +660,14 @@ const goToDetail = (id) => {
 
 .author-label {
   font-size: 11px;
-  color: var(--text-tertiary);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .picture-title {
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: rgba(255, 255, 255, 0.9);
   margin: 0;
   line-height: 1.3;
 }
@@ -675,7 +675,7 @@ const goToDetail = (id) => {
 .picture-introduction {
   font-family: var(--font-body);
   font-size: 13px;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.7);
   line-height: 1.5;
   margin: 0;
 }
@@ -762,10 +762,10 @@ const goToDetail = (id) => {
   justify-content: center;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-radius: var(--radius-sm);
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
@@ -774,20 +774,20 @@ const goToDetail = (id) => {
 }
 
 .action-btn:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border-color: var(--text-tertiary);
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
 }
 
 .action-btn--primary {
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary) 100%);
-  border-color: var(--accent-primary);
-  color: white;
+  background: rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
 }
 
 .action-btn--primary:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
 }
 
 .manage-row {
@@ -872,15 +872,15 @@ const goToDetail = (id) => {
 }
 
 .action-btn--primary {
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary) 100%);
-  border-color: var(--accent-primary);
-  color: white;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .action-btn--primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
 }
 
 .action-btn svg {
