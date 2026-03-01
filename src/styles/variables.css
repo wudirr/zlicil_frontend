@@ -39,8 +39,8 @@
 [data-theme="dark"] {
   /* 黑夜模式 - 深炭画廊 */
   --bg-primary: #0A0A0A;
-  --bg-secondary: #141414;
-  --bg-tertiary: #1E1E1E;
+  --bg-secondary: rgba(20, 20, 20, 0.75);
+  --bg-tertiary: rgba(30, 30, 30, 0.6);
   
   --text-primary: #F0F0F0;
   --text-secondary: #A0A0A0;
@@ -50,8 +50,8 @@
   --accent-secondary: #FCD34D;
   --accent-tertiary: #60A5FA;
   
-  --border-color: #2A2A2A;
-  --border-light: #1E1E1E;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --border-light: rgba(255, 255, 255, 0.08);
   
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
@@ -59,4 +59,8 @@
   
   --card-overlay: rgba(10, 10, 10, 0.88);
   --card-overlay-hover: rgba(10, 10, 10, 0.94);
+  
+  /* 毛玻璃效果变量 */
+  --glass-blur: 12px;
+  --glass-opacity: 0.75;
 }

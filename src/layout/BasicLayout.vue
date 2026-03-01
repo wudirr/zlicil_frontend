@@ -62,9 +62,11 @@ import { useUserLoginStore } from '@/stores/userLogin';
 }
 
 .layout-sider :deep(.ant-layout-sider) {
-  background: var(--bg-secondary) !important;
+  background: rgba(20, 20, 20, 0.4) !important;
   border-radius: var(--radius-md);
-  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .layout-sider :deep(.ant-menu) {
@@ -75,8 +77,9 @@ import { useUserLoginStore } from '@/stores/userLogin';
 .layout-content {
   flex: 1;
   min-width: 0;
-  background: var(--bg-secondary);
+  background: transparent;
   border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .layout-footer {

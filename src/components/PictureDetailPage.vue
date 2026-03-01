@@ -622,12 +622,13 @@ const goToDetail = (id) => {
 }
 
 .info-card {
-  background: var(--bg-secondary);
+  background: transparent;
   border-radius: var(--radius-lg);
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .author-row {

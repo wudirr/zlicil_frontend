@@ -11,6 +11,7 @@
         :can-edit="props.canEdit"
         :can-delete="props.canDelete"
         :load-data="props.loadData"
+        :show-title="props.showTitle"
         class="grid-item"
         :style="{ animationDelay: `${index * 0.08}s` }"
         @share="handleShare"
@@ -110,6 +111,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
     required: false
+  },
+  showTitle: {
+    type: Boolean,
+    default: true
   }
 })
 

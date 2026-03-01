@@ -46,7 +46,7 @@
       </div>
     </div>
     <!-- 组件写法-加载图片列表 -->
-    <PictureListPage :data="data" :loading="loading" />
+    <PictureListPage :data="data" :loading="loading" :show-title="false" />
     <AppPagination 
       :current="searchParams.current" 
       :pageSize="searchParams.pageSize" 
@@ -187,18 +187,21 @@ const handleTagChange = (index, checked) => {
 .home-search :deep(.app-input__wrapper) {
   border-radius: 50px;
   padding: 6px 6px 6px 0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: all var(--transition-base);
 }
 
 .home-search :deep(.app-input__wrapper:hover) {
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .home-search :deep(.app-input__wrapper--focused) {
   border-color: var(--accent-primary);
-  box-shadow: 0 6px 24px rgba(249, 115, 22, 0.2);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .home-search :deep(.app-input__prefix) {
@@ -208,6 +211,11 @@ const handleTagChange = (index, checked) => {
 
 .home-search :deep(.app-input__field) {
   font-size: 16px;
+  color: var(--text-primary);
+}
+
+.home-search :deep(.app-input__field::placeholder) {
+  color: var(--text-secondary);
 }
 
 .home-search :deep(.app-input__suffix) {
@@ -218,6 +226,16 @@ const handleTagChange = (index, checked) => {
   border-radius: 40px;
   padding: 10px 24px;
   height: auto;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.home-search :deep(.app-button:hover) {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
 }
 
 .section-header {
@@ -246,9 +264,9 @@ const handleTagChange = (index, checked) => {
 
 .tags-label {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .tags-wrapper {
@@ -261,15 +279,23 @@ const handleTagChange = (index, checked) => {
   margin-bottom: 16px;
 }
 
+.home-tabs :deep(.ant-tabs-nav::before) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .home-tabs :deep(.ant-tabs-tab) {
   padding: 8px 16px;
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.6);
   transition: all var(--transition-base);
 }
 
 .home-tabs :deep(.ant-tabs-tab:hover) {
+  color: var(--accent-primary);
+}
+
+.home-tabs :deep(.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: var(--accent-primary);
 }
 

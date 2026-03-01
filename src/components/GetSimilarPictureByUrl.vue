@@ -89,13 +89,13 @@ const router = useRouter();
 const url = ref('');
 const pictureUrl = ref();
 const similarPictureList = ref([]);
-const loading = ref(true)
+const loading = ref(false)
 const getSimilar = async () => {
-    loading.value = true
     if(!url.value || (!url.value.includes('http') && !url.value.includes('https'))){
         message.error('请填写正确的url')
         return;
     }
+    loading.value = true
     pictureUrl.value = url.value;
     const listRes = await request.get('/api/picture/get/similar/url', { url: pictureUrl.value });
     if (listRes?.code === 200) {
@@ -131,18 +131,68 @@ const goToDetail = (id) => {
     margin-bottom: 24px;
     font-family: var(--font-body);
     font-size: 14px;
-    color: var(--text-tertiary);
+    color: rgba(255, 255, 255, 0.6);
 }
 
 .search-wrapper {
     display: flex;
     justify-content: center;
-    max-width: 666px;
+    max-width: 1000px;
     margin: 0 auto;
 }
 
 .search-wrapper :deep(.app-input) {
+    width: 600px;
+}
+
+.search-wrapper :deep(.app-input__wrapper) {
+    border-radius: 50px;
+    padding: 6px 6px 6px 0;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all var(--transition-base);
     width: 100%;
+}
+
+.search-wrapper :deep(.app-input__wrapper:hover) {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.search-wrapper :deep(.app-input__wrapper--focused) {
+    border-color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.search-wrapper :deep(.app-input__prefix) {
+    padding-left: 20px;
+    color: var(--accent-primary);
+}
+
+.search-wrapper :deep(.app-input__field) {
+    font-size: 16px;
+    color: var(--text-primary);
+}
+
+.search-wrapper :deep(.app-input__field::placeholder) {
+    color: var(--text-secondary);
+}
+
+.search-wrapper :deep(.app-button) {
+    border-radius: 40px;
+    padding: 10px 24px;
+    height: auto;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.search-wrapper :deep(.app-button:hover) {
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .similar-grid {
@@ -373,7 +423,7 @@ const goToDetail = (id) => {
 .loading-text {
     font-family: var(--font-body);
     font-size: 16px;
-    color: var(--text-tertiary);
+    color: rgba(255, 255, 255, 0.8);
 }
 
 @media (max-width: 640px) {

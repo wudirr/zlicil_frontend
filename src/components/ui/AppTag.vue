@@ -60,34 +60,23 @@ const handleClick = () => {
   gap: 6px;
   font-family: var(--font-body);
   font-weight: 500;
-  border-radius: 20px;
+  border-radius: 8px;
   white-space: nowrap;
   transition: all var(--transition-base);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .app-tag--checkable {
   cursor: pointer;
   user-select: none;
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .app-tag--checkable:hover {
+  background: rgba(255, 255, 255, 0.15);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
-}
-
-.app-tag--checkable {
-  cursor: pointer;
-  user-select: none;
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
-}
-
-.app-tag--checkable {
-  cursor: pointer;
-  user-select: none;
 }
 
 .app-tag--small {

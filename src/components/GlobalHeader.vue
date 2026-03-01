@@ -178,12 +178,14 @@ router.afterEach((to, from, next) => {
   justify-content: space-between;
   height: 64px;
   padding: 0 32px;
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
+  background: rgba(10, 10, 10, 0.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   position: sticky;
   top: 0;
   z-index: 100;
   transition: background var(--transition-medium), border-color var(--transition-medium);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .header-left {

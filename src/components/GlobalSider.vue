@@ -190,22 +190,22 @@ onMounted(async () => {
 }
 
 .nav-item--cta {
-  background: linear-gradient(135deg, var(--accent-primary) 0%, #c75b45 100%);
-  color: white;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .nav-item--cta:hover {
-  background: linear-gradient(135deg, #d47860 0%, var(--accent-primary) 100%);
+  background: rgba(255, 255, 255, 0.2);
   color: white;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
 }
 
 .nav-item--cta.active {
-  background: linear-gradient(135deg, #d47860 0%, #b54d38 100%);
+  background: rgba(255, 255, 255, 0.25);
   color: white;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
 }
 
 .nav-icon {

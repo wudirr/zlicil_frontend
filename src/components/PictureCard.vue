@@ -93,7 +93,7 @@
       </div>
     </div>
     
-    <div class="card-info">
+    <div class="card-info" v-if="showTitle">
       <h3 class="card-title">{{ picture.name || '未命名' }}</h3>
     </div>
 
@@ -160,6 +160,10 @@ const props = defineProps({
   canDelete: {
     type: Boolean,
     default: false
+  },
+  showTitle: {
+    type: Boolean,
+    default: true
   },
   loadData: {
     type: Function,
@@ -328,8 +332,9 @@ const confirmDelete = async () => {
 }
 
 .card-info {
-  padding: 14px 16px;
-  background: var(--bg-secondary);
+  padding: 12px 14px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.1), transparent);
+  border: 1px solid rgba(255, 255, 255, 0.01);
   transition: background var(--transition-medium);
   display: flex;
   align-items: center;
@@ -339,9 +344,9 @@ const confirmDelete = async () => {
 
 .card-title {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: rgba(255, 255, 255, 0.9);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
