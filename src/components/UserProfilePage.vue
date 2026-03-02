@@ -1,6 +1,13 @@
 <template>
   <div id="userProfilePage">
     <div class="page-header">
+      <button class="back-btn" @click="goBack">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        返回
+      </button>
       <h2 class="page-title">个人中心</h2>
     </div>
     
@@ -10,6 +17,7 @@
           <div class="avatar-wrapper" @click="triggerUpload">
             <img 
               v-if="userForm.userAvatar" 
+              
               :src="userForm.userAvatar" 
               alt="用户头像" 
               class="avatar-image"
@@ -60,7 +68,7 @@
         
         <div class="form-group">
           <label class="form-label">用户名</label>
-          <input 
+          <input  
             v-model="userForm.userName" 
             type="text" 
             class="form-input"
@@ -121,6 +129,10 @@ const bgStore = useBackgroundImageStore();
 
 const router = useRouter();
 const userStore = useUserLoginStore();
+
+const goBack = () => {
+  router.back();
+};
 
 const fileInput = ref(null);
 const saving = ref(false);
@@ -232,11 +244,37 @@ const handleSave = async () => {
 #userProfilePage {
   max-width: 900px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 4px 16px;
+  min-height: calc(100vh - 200px);
 }
 
 .page-header {
-  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text-primary);
 }
 
 .page-title {
@@ -355,6 +393,23 @@ const handleSave = async () => {
   margin: 0 0 4px;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .rules-content {
   font-size: 13px;
   color: var(--text-secondary);
@@ -460,6 +515,65 @@ const handleSave = async () => {
   margin-right: 6px;
 }
 
+@media (max-width: 1200px) {
+  .profile-container {
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+  }
+  
+  .profile-card {
+    padding: 20px;
+  }
+  
+  .avatar-wrapper {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .profile-container {
+    grid-template-columns: 180px 1fr;
+    gap: 12px;
+  }
+  
+  .profile-card {
+    padding: 16px;
+  }
+  
+  .avatar-wrapper {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .avatar-placeholder svg {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .page-title {
+    font-size: 22px;
+  }
+  
+  .form-title {
+    font-size: 18px;
+  }
+  
+  .form-input {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  
+  .submit-btn {
+    padding: 10px 24px;
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 768px) {
   .profile-container {
     grid-template-columns: 1fr;
@@ -470,11 +584,21 @@ const handleSave = async () => {
   }
   
   #userProfilePage {
-    padding: 16px;
+    padding: 12px;
+    min-height: auto;
   }
   
   .page-title {
-    font-size: 24px;
+    font-size: 20px;
+  }
+  
+  .avatar-wrapper {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .page-header {
+    margin-bottom: 16px;
   }
 }
 </style>

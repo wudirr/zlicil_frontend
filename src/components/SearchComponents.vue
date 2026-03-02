@@ -37,16 +37,12 @@
             </span>
           </div>
           <div class="tag-input-wrapper">
-            <select 
-              v-model="selectedTag" 
+            <AppSelect
+              v-model="selectedTag"
+              :options="tagOptions"
+              placeholder="请选择标签"
               @change="addTag"
-              class="tag-dropdown"
-            >
-              <option value="">从已有标签选择</option>
-              <option v-for="tag in tagOptions" :key="tag.value" :value="tag.value">
-                {{ tag.label }}
-              </option>
-            </select>
+            />
             <input 
               v-model="newTag" 
               @keydown.enter="addCustomTag"
@@ -55,10 +51,10 @@
               class="tag-input"
             />
           </div>
-          </div>
+        </div>
           
           <div class="search-actions">
-            <AppButton type="primary" @click="handleSearch">
+            <AppButton type="secondary" @click="handleSearch">
               搜索
             </AppButton>
             <AppButton type="secondary" @click="handleReset">
@@ -142,6 +138,13 @@ const selectedTag = ref('')
 const newTag = ref('')
 const showAdvanced = ref(false)
 
+watch(selectedTag, (newVal) => {
+  if (newVal && !localParams.tags.includes(newVal)) {
+    localParams.tags = [...localParams.tags, newVal]
+  }
+  selectedTag.value = ''
+})
+
 const addCustomTag = () => {
   if (newTag.value && !localParams.tags.includes(newTag.value)) {
     localParams.tags = [...localParams.tags, newTag.value]
@@ -172,13 +175,6 @@ const getRecommendCategoryAndTag = async () => {
     categoryOptions.value = categories.map(c => ({ label: c, value: c }))
     tagOptions.value = tags.map(t => ({ label: t, value: t }))
   }
-}
-
-const addTag = () => {
-  if (selectedTag.value && !localParams.tags.includes(selectedTag.value)) {
-    localParams.tags = [...localParams.tags, selectedTag.value]
-  }
-  selectedTag.value = ''
 }
 
 const removeTag = (index) => {
@@ -212,12 +208,32 @@ onMounted(() => {
 }
 
 .search-panel {
-  background: var(--bg-secondary);
+  background: transparent;
+  border: none;
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.search-panel :deep(.app-input__wrapper) {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.search-panel :deep(.app-input__wrapper:hover) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.search-panel :deep(.app-select__wrapper) {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.search-panel :deep(.app-select__value) {
+  color: var(--text-tertiary);
 }
 
 .search-row {
@@ -233,14 +249,18 @@ onMounted(() => {
 }
 
 .tags-select {
-  flex: 1;
-  min-width: 180px;
+  flex: 2;
+  min-width: 360px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  position: relative;
 }
 
 .selected-tags {
+  position: absolute;
+  top: -28px;
+  left: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -267,37 +287,33 @@ onMounted(() => {
   line-height: 1;
 }
 
-.tag-dropdown {
-  padding: 10px 14px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: var(--text-primary);
-  cursor: pointer;
-  outline: none;
-  width: 100%;
-}
-
-.tag-dropdown:focus {
-  border-color: var(--accent-primary);
-}
-
 .tag-input-wrapper {
   display: flex;
-  gap: 8px;
+  gap: 12px;
+  align-items: stretch;
 }
 
-.tag-input-wrapper .tag-dropdown {
+.tag-input-wrapper .app-select,
+.tag-input-wrapper .tag-input {
   flex: 1;
 }
 
-.tag-input {
+.tag-input-wrapper .app-select:deep(.app-select__wrapper) {
+  height: 100%;
+  min-height: 42px;
+}
+
+.tag-input-wrapper :deep(.app-select__label) {
+  display: none;
+}
+
+.tag-input-wrapper .tag-input {
   flex: 1;
+  min-height: 42px;
+  height: 100%;
   padding: 10px 14px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: 14px;
@@ -305,8 +321,12 @@ onMounted(() => {
   outline: none;
 }
 
-.tag-input:focus {
+.tag-input-wrapper .tag-input:focus {
   border-color: var(--accent-primary);
+}
+
+.tag-input-wrapper .tag-input::placeholder {
+  color: var(--text-tertiary);
 }
 
 .search-actions {

@@ -32,11 +32,10 @@
 
 <style scoped>
 #userLayOut {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--bg-primary);
-  overflow: hidden;
 }
 
 .layout-header {
@@ -45,12 +44,47 @@
   z-index: 100;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.layout-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-wrapper {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+
+@media (min-width: 1200px) {
+  .content-wrapper {
+    padding-top: 24px;
+  }
 }
 
 .header-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px 24px;
+  padding: 12px 24px 4px;
+}
+
+.content-wrapper {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4px 24px;
+}
+
+@media (min-width: 1200px) {
+  .content-wrapper {
+    padding-top: 8px;
+  }
 }
 
 .brand {

@@ -186,7 +186,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, watchEffect, onUnmounted } from 'vue'
+import { ref, computed, watch, watchEffect, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import request from '@/common/request'
 import { formatSize } from '@/common/formatUtil'
@@ -219,6 +219,10 @@ const shareUrl = ref('')
 
 const canEdit = computed(() => permissionList.value.includes(SPACE_PERMISSION_ENUM.PICTURE_EDIT))
 const canDelete = computed(() => permissionList.value.includes(SPACE_PERMISSION_ENUM.PICTURE_DELETE))
+
+onMounted(() => {
+  window.scrollTo(0, 0)
+})
 
 watch(() => props.id, () => {
   similarPictureList.value = []

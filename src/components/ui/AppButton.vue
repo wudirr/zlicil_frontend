@@ -104,19 +104,19 @@ const handleClick = (e) => {
 }
 
 .app-button--primary {
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary) 100%);
+  background: var(--accent-tertiary);
   color: white;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.25);
 }
 
 .app-button--primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
 }
 
 .app-button--primary:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.25);
 }
 
 .app-button--secondary {
@@ -230,11 +230,11 @@ const handleClick = (e) => {
 }
 
 [data-theme="dark"] .app-button--primary {
-  box-shadow: 0 2px 12px rgba(255, 107, 107, 0.25);
+  box-shadow: 0 2px 12px rgba(96, 165, 250, 0.25);
 }
 
 [data-theme="dark"] .app-button--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 20px rgba(255, 107, 107, 0.35);
+  box-shadow: 0 4px 20px rgba(96, 165, 250, 0.35);
 }
 
 [data-theme="dark"] .app-button--success {

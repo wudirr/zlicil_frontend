@@ -6,18 +6,51 @@
     >
       <div 
         class="bg-image"
+        :class="{ 'bg-image--loaded': isLoaded }"
         :style="{ backgroundImage: `url(${imageUrl})` }"
+      />
+      <div 
+        v-if="!isLoaded && prevImageUrl"
+        class="bg-image bg-image--prev"
+        :style="{ backgroundImage: `url(${prevImageUrl})` }"
       />
     </div>
   </Transition>
 </template>
 
 <script setup>
+import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundImageStore } from '@/stores/backgroundImage'
 
 const bgStore = useBackgroundImageStore()
 const { imageUrl } = storeToRefs(bgStore)
+
+const isLoaded = ref(true)
+const prevImageUrl = ref('')
+
+const preloadImage = (url) => {
+  return new Promise((resolve) => {
+    if (!url) {
+      resolve()
+      return
+    }
+    const img = new Image()
+    img.onload = () => resolve(true)
+    img.onerror = () => resolve(false)
+    img.src = url
+  })
+}
+
+watch(imageUrl, async (newUrl, oldUrl) => {
+  if (newUrl && newUrl !== oldUrl) {
+    prevImageUrl.value = oldUrl || ''
+    isLoaded.value = false
+    
+    await preloadImage(newUrl)
+    isLoaded.value = true
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -40,11 +73,22 @@ const { imageUrl } = storeToRefs(bgStore)
   background-size: cover;
   background-position: center;
   filter: brightness(0.4);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.bg-image--loaded {
+  opacity: 1;
+}
+
+.bg-image--prev {
+  opacity: 1;
+  transition: opacity 0.6s ease;
 }
 
 .bg-fade-enter-active,
 .bg-fade-leave-active {
-  transition: opacity 1s ease;
+  transition: opacity 0.8s ease;
 }
 
 .bg-fade-enter-from,

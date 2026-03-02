@@ -77,7 +77,7 @@ const siderStore = useSiderStore();
 .sider-toggle {
   position: fixed;
   top: 50%;
-  left: 16px;
+  left: 0;
   transform: translateY(-50%);
   z-index: 50;
 }
@@ -114,13 +114,12 @@ const siderStore = useSiderStore();
   min-width: 0;
   background: transparent;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  margin-left: 40px;
+  border: none;
   transition: margin-left var(--transition-base);
 }
 
 .layout-content.content-full {
-  margin-left: 40px;
+  margin-left: 0;
 }
 
 .layout-footer {

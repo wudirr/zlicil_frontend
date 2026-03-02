@@ -144,6 +144,10 @@ onUnmounted(() => {
   position: relative;
 }
 
+.app-select:not(:has(.app-select__label)) {
+  gap: 0;
+}
+
 .app-select__label {
   font-family: var(--font-body);
   font-size: 14px;
