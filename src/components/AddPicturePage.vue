@@ -3,28 +3,6 @@
         <ImageCropper :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="cropperModalRef" :space="space" />
         <PictureOutPaintingModal :onSuccess="callback" :picture="picture" :space-id="spaceId" ref="outPaintingRef" />
         
-        <div class="page-header">
-            <div class="header-content">
-                <div class="title-wrapper">
-                    <div class="title-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                            <circle cx="8.5" cy="8.5" r="1.5"/>
-                            <polyline points="21 15 16 10 5 21"/>
-                        </svg>
-                    </div>
-                    <h1 class="page-title">{{ title }}</h1>
-                </div>
-                <p class="page-subtitle">上传您的精美图片，让艺术在云端绽放</p>
-                <div class="space-info" v-if="spaceId">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                    </svg>
-                    <span>图片将上传到: {{ spaceName }}</span>
-                </div>
-            </div>
-        </div>
-        
         <div class="content-wrapper">
             <div class="upload-tabs">
                 <button 
@@ -62,9 +40,15 @@
                                     <circle cx="8.5" cy="8.5" r="1.5"/>
                                     <polyline points="21 15 16 10 5 21"/>
                                 </svg>
-                                图片上传
+                                {{ pictureId ? '修改图片' : '图片上传' }}
                             </h3>
                             <p class="card-desc">支持 JPG、PNG、WEBP 格式，最大 10MB</p>
+                        </div>
+                        <div class="space-label" v-if="spaceId">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            上传到: {{ spaceName }}
                         </div>
                     </div>
                     <div class="card-body">
@@ -160,12 +144,12 @@
                                         <button @click="removeTag(index)" class="tag-remove">×</button>
                                     </span>
                                     <div class="tag-input-group">
-                                        <select v-model="selectedTag" @change="addTag" class="tag-select">
-                                            <option value="">选择标签</option>
-                                            <option v-for="tag in tagOptions" :key="tag.value" :value="tag.value">
-                                                {{ tag.label }}
-                                            </option>
-                                        </select>
+                                        <AppSelect
+                                            v-model="selectedTag"
+                                            :options="tagOptions"
+                                            placeholder="选择标签"
+                                            @update:modelValue="addTag"
+                                        />
                                         <input v-model="newTag" placeholder="输入新标签" @keydown.enter.prevent="addCustomTag" class="tag-input" />
                                     </div>
                                 </div>
@@ -230,16 +214,22 @@ const formData = ref({
     tags: []
 });
 
-const addTag = () => {
-    if (selectedTag.value && !formData.value.tags.includes(selectedTag.value)) {
-        formData.value.tags.push(selectedTag.value);
+const addTag = (value) => {
+    if (value) {
+        formData.value.tags = formData.value.tags || [];
+        if (!formData.value.tags.includes(value)) {
+            formData.value.tags.push(value);
+        }
     }
     selectedTag.value = '';
 };
 
 const addCustomTag = () => {
-    if (newTag.value && !formData.value.tags.includes(newTag.value)) {
-        formData.value.tags.push(newTag.value);
+    if (newTag.value) {
+        formData.value.tags = formData.value.tags || [];
+        if (!formData.value.tags.includes(newTag.value)) {
+            formData.value.tags.push(newTag.value);
+        }
     }
     newTag.value = '';
 };
@@ -322,6 +312,9 @@ const onSuccess = (data) => {
     picture.value = data;
     formData.value.name = data.name;
     formData.value.id = data.id;
+    formData.value.category = data.category || '';
+    formData.value.introduction = data.introduction || '';
+    formData.value.tags = data.tags || [];
 };
 
 const onFinishFailed = errorInfo => {
@@ -344,67 +337,9 @@ const outPainting = () => {
 <style scoped>
 #addPicturePage {
     min-height: 100vh;
-    background: var(--bg-primary);
+    background: transparent;
     padding: 24px;
     position: relative;
-}
-
-/* 页面头部 */
-.page-header {
-    max-width: 800px;
-    margin: 0 auto 32px;
-    text-align: center;
-}
-
-.header-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-.title-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-}
-
-.title-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
-    border-radius: var(--radius-lg);
-    color: white;
-}
-
-.page-title {
-    font-family: var(--font-display);
-    font-size: 32px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin: 0;
-}
-
-.page-subtitle {
-    font-size: 15px;
-    color: var(--text-tertiary);
-    margin: 0;
-}
-
-.space-info {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    background: var(--bg-secondary);
-    border-radius: var(--radius-full);
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin-top: 8px;
 }
 
 /* 内容区域 */
@@ -419,8 +354,11 @@ const outPainting = () => {
     gap: 8px;
     margin-bottom: 24px;
     padding: 6px;
-    background: var(--bg-secondary);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-lg);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .tab-btn {
@@ -436,14 +374,14 @@ const outPainting = () => {
     font-family: var(--font-body);
     font-size: 14px;
     font-weight: 500;
-    color: var(--text-secondary);
+    color: rgba(255, 255, 255, 0.7);
     cursor: pointer;
     transition: all var(--transition-base);
 }
 
 .tab-btn:hover {
-    color: var(--text-primary);
-    background: var(--bg-tertiary);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .tab-btn.active {
@@ -474,13 +412,15 @@ const outPainting = () => {
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: var(--radius-lg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .url-input-wrapper svg {
-    color: var(--text-tertiary);
+    color: rgba(255, 255, 255, 0.7);
     flex-shrink: 0;
 }
 
@@ -492,17 +432,20 @@ const outPainting = () => {
     outline: none;
     font-family: var(--font-body);
     font-size: 15px;
-    color: var(--text-primary);
+    color: #fff;
 }
 
 .url-input::placeholder {
-    color: var(--text-tertiary);
+    color: rgba(255, 255, 255, 0.5);
 }
 
 .url-preview {
     border-radius: var(--radius-lg);
     overflow: hidden;
-    background: var(--bg-secondary);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     padding: 16px;
 }
 
@@ -515,10 +458,12 @@ const outPainting = () => {
 
 /* 卡片样式 */
 .section-card {
-    background: var(--bg-secondary);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
-    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .card-header {
@@ -526,8 +471,20 @@ const outPainting = () => {
     justify-content: space-between;
     align-items: flex-start;
     padding: 20px 24px;
-    background: var(--bg-tertiary);
-    border-bottom: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.card-header .space-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-full);
+    font-size: 14px;
+    color: #fff;
+    white-space: nowrap;
 }
 
 .header-left {
@@ -543,7 +500,7 @@ const outPainting = () => {
     font-family: var(--font-display);
     font-size: 18px;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #fff;
     margin: 0;
 }
 
@@ -553,7 +510,7 @@ const outPainting = () => {
 
 .card-desc {
     font-size: 13px;
-    color: var(--text-tertiary);
+    color: rgba(255, 255, 255, 0.7);
     margin: 0;
 }
 
@@ -588,7 +545,23 @@ const outPainting = () => {
     font-family: var(--font-body);
     font-size: 14px;
     font-weight: 500;
-    color: var(--text-primary);
+    color: #fff;
+}
+
+.form-section :deep(.app-input__wrapper),
+.form-section :deep(.app-select__wrapper) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.form-section :deep(.app-input__field),
+.form-section :deep(.app-select__value) {
+    color: #fff;
+}
+
+.form-section :deep(.app-input__field::placeholder),
+.form-section :deep(.app-select__value) {
+    color: rgba(255, 255, 255, 0.5);
 }
 
 .tags-input-wrapper {
@@ -596,11 +569,13 @@ const outPainting = () => {
     flex-wrap: wrap;
     gap: 8px;
     padding: 12px 14px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-sm);
     min-height: 48px;
     align-items: center;
+    position: relative;
+    z-index: 1;
 }
 
 .tag-item {
@@ -608,8 +583,9 @@ const outPainting = () => {
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    background: rgba(249, 115, 22, 0.1);
-    color: var(--accent-primary);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
     border-radius: 20px;
     font-size: 13px;
 }
@@ -617,7 +593,7 @@ const outPainting = () => {
 .tag-remove {
     background: none;
     border: none;
-    color: var(--accent-primary);
+    color: rgba(255, 255, 255, 0.7);
     cursor: pointer;
     padding: 0;
     font-size: 16px;
@@ -629,74 +605,71 @@ const outPainting = () => {
     gap: 8px;
     flex: 1;
     min-width: 200px;
+    position: relative;
+    z-index: 2;
 }
 
-.tag-select {
+.tag-input-group .app-select {
+    min-width: 120px;
+}
+
+.tag-input-group .app-select__wrapper {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
     padding: 6px 10px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-body);
+    min-height: unset;
+    height: 32px;
+}
+
+.tag-input-group .app-select__value {
+    color: #fff;
     font-size: 13px;
-    color: var(--text-primary);
-    cursor: pointer;
-    outline: none;
-    min-width: 100px;
+}
+
+.tag-input-group .app-select__arrow {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.tag-input-group .app-select__dropdown {
+    background: rgba(30, 30, 40, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+}
+
+.tag-input-group .app-select__option {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.tag-input-group .app-select__option:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--accent-primary);
+}
+
+.tag-input-group .app-select__option--selected {
+    background: rgba(249, 115, 22, 0.2);
+    color: var(--accent-primary);
 }
 
 .tag-input {
     flex: 1;
     min-width: 100px;
     padding: 6px 10px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: var(--radius-sm);
     font-family: var(--font-body);
     font-size: 13px;
-    color: var(--text-primary);
+    color: #fff;
     outline: none;
+    z-index: 1;
+    position: relative;
 }
 
-.tag-select:focus,
 .tag-input:focus {
     border-color: var(--accent-primary);
 }
 
-.form-actions {
-    margin-top: 8px;
-}
-
-/* 预览弹窗 */
-.modal-image-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-}
-
-.modal-image-container img {
-    max-width: 100%;
-    max-height: 70vh;
-    object-fit: contain;
-    border-radius: var(--radius-md);
-}
-
-/* 响应式 */
-@media (max-width: 768px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .upload-tabs {
-        flex-direction: column;
-    }
-    
-    .page-title {
-        font-size: 24px;
-    }
-    
-    .title-wrapper {
-        flex-direction: column;
-    }
+.tag-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
 }
 </style>

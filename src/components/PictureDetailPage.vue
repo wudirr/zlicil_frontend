@@ -36,7 +36,7 @@
           <div class="meta-row" v-if="pictureVO.category || (pictureVO.tags && pictureVO.tags.length > 0)">
             <span class="category-tag" v-if="pictureVO.category">{{ pictureVO.category }}</span>
             <div class="tags-row" v-if="pictureVO.tags && pictureVO.tags.length > 0">
-              <span v-for="tag in pictureVO.tags.slice(0, 4)" :key="tag" class="tag">{{ tag }}</span>
+              <span v-for="tag in pictureVO.tags.slice(0, 8)" :key="tag" class="tag">{{ tag }}</span>
             </div>
           </div>
           
