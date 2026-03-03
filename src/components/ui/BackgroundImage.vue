@@ -1,7 +1,7 @@
 <template>
   <Transition name="bg-fade">
     <div 
-      v-if="imageUrl"
+      v-if="imageUrl && isDarkTheme"
       class="bg-image-wrapper"
     >
       <div 
@@ -19,15 +19,27 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundImageStore } from '@/stores/backgroundImage'
+import { useThemeStore } from '@/stores/theme'
 
 const bgStore = useBackgroundImageStore()
 const { imageUrl } = storeToRefs(bgStore)
 
+const themeStore = useThemeStore()
+const { theme } = storeToRefs(themeStore)
+
+const isDarkTheme = computed(() => {
+  return document.documentElement.getAttribute('data-theme') === 'dark'
+})
+
 const isLoaded = ref(true)
 const prevImageUrl = ref('')
+
+watch(theme, () => {
+  // 强制触发响应式更新
+})
 
 const preloadImage = (url) => {
   return new Promise((resolve) => {

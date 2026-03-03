@@ -178,8 +178,8 @@ router.afterEach((to, from, next) => {
   justify-content: space-between;
   height: 64px;
   padding: 0 32px;
-  background: rgba(10, 10, 10, 0.5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
   z-index: 100;
