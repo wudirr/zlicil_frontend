@@ -1,16 +1,77 @@
 <template>
-  <a-result status="403" title="403" sub-title="对不起,您没有权限访问这个页面.">
-    <template #extra>
-      <a-button type="primary" @click="goBack">返回首页</a-button>
-    </template>
-  </a-result>
+  <div class="noauth-page">
+    <div class="noauth-card">
+      <div class="icon-wrapper">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M4.93 4.93l14.14 14.14"/>
+        </svg>
+      </div>
+      <h1 class="title">403</h1>
+      <p class="description">对不起,您没有权限访问这个页面</p>
+      <AppButton type="primary" @click="goBack">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7 7"/>
+        </svg>
+        返回首页
+      </AppButton>
+    </div>
+  </div>
 </template>
+
 <script setup>
 import { useRouter } from 'vue-router';
+import AppButton from '@/components/ui/AppButton.vue';
+
 const router = useRouter();
 const goBack = () => {
   router.push('/')
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.noauth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.noauth-card {
+  text-align: center;
+  padding: 60px 48px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  max-width: 480px;
+  width: 100%;
+}
+
+.icon-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.icon-wrapper svg {
+  color: var(--accent-primary);
+  opacity: 0.8;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+  line-height: 1;
+}
+
+.description {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin: 0 0 32px 0;
+}
+</style>

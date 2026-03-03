@@ -164,6 +164,12 @@ const routes = [{
         is_hidden: true,
     },
     {
+        path: '/:pathMatch(.*)*',
+        name: '404',
+        component: NotFound,
+        is_hidden: true,
+    },
+    {
         path: '/analyze',
         name: '分析页面',
         component: AnalyzePage,

@@ -172,8 +172,16 @@
 
         <!-- 图片预览 Modal -->
         <AppModal v-model="previewVisible" title="图片预览" size="large">
-            <div class="modal-image-container" v-if="picture?.url">
-                <img :src="picture?.url" alt="预览图片" />
+            <div class="modal-image-container" v-if="picture?.url" 
+                 @wheel.prevent="handleWheel"
+                 @dblclick="resetScale">
+                <img :src="picture?.url" alt="预览图片" 
+                     :style="{ transform: `translate(${translateX}px, ${translateY}px) scale(${scale})` }"
+                     @mousedown.prevent="startDrag"
+                     @mousemove="onDrag"
+                     @mouseup="endDrag"
+                     @mouseleave="endDrag" />
+                <div class="zoom-hint">滚轮缩放 · 双击重置 · 拖拽移动 · 当前 {{ Math.round(scale * 100) }}%</div>
             </div>
         </AppModal>
     </div>
@@ -198,6 +206,15 @@ const tagOptions = ref([]);
 const route = useRoute();
 const title = ref('上传图片');
 const previewVisible = ref(false);
+
+watch(previewVisible, (newVal) => {
+    if (!newVal) {
+        scale.value = 1;
+        translateX.value = 0;
+        translateY.value = 0;
+    }
+});
+
 const activeKey = ref('file');
 const url = ref('');
 const spaceName = ref('');
@@ -206,6 +223,59 @@ const pictureId = ref(route.query.id);
 const space = ref({});
 const selectedTag = ref('');
 const newTag = ref('');
+const scale = ref(1);
+
+const handleWheel = (e) => {
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    const newScale = scale.value + delta;
+    scale.value = Math.max(0.5, Math.min(3, newScale));
+};
+
+const resetScale = () => {
+    scale.value = 1;
+    translateX.value = 0;
+    translateY.value = 0;
+};
+
+const translateX = ref(0);
+const translateY = ref(0);
+const isDragging = ref(false);
+const lastX = ref(0);
+const lastY = ref(0);
+
+const startDrag = (e) => {
+    if (scale.value > 1) {
+        isDragging.value = true;
+        lastX.value = e.clientX;
+        lastY.value = e.clientY;
+    }
+};
+
+const onDrag = (e) => {
+    if (isDragging.value) {
+        const deltaX = e.clientX - lastX.value;
+        const deltaY = e.clientY - lastY.value;
+        
+        let newX = translateX.value + deltaX;
+        let newY = translateY.value + deltaY;
+        
+        const maxX = (scale.value - 1) * 200;
+        const maxY = (scale.value - 1) * 150;
+        
+        newX = Math.max(-maxX, Math.min(maxX, newX));
+        newY = Math.max(-maxY, Math.min(maxY, newY));
+        
+        translateX.value = newX;
+        translateY.value = newY;
+        
+        lastX.value = e.clientX;
+        lastY.value = e.clientY;
+    }
+};
+
+const endDrag = () => {
+    isDragging.value = false;
+};
 
 const formData = ref({
     name: '',
@@ -671,5 +741,41 @@ const outPainting = () => {
 
 .tag-input::placeholder {
     color: rgba(255, 255, 255, 0.5);
+}
+
+/* 预览弹窗 */
+.modal-image-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    width: 100%;
+    height: 70vh;
+    cursor: grab;
+    overflow: hidden;
+}
+
+.modal-image-container:active {
+    cursor: grabbing;
+}
+
+.modal-image-container img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.1s ease-out;
+    border-radius: var(--radius-md);
+    user-select: none;
+    cursor: move;
+}
+
+.zoom-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    background: var(--bg-tertiary);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
 }
 </style>

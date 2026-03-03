@@ -1,60 +1,52 @@
 <template>
     <div id="pictureOutPaintingModal">
-        <a-modal :open="visible" @cancel="closeModal" :footer="false" style="min-width: 1024px">
-            <h1 style="text-align: center; color: #80a6ec;">AI扩图</h1>
-            <a-row :gutter="[16, 16]">
-                <a-col :span="span">
-                    <h3>原始图片</h3>
-                    <div>
-                        <img :src="props.picture?.url" style="width: 100%; height: 100%; object-fit: cover;"></img>
+        <AppModal v-model="visible" title="AI扩图" size="large">
+            <div class="ai-expand-content">
+                <div class="image-section" :class="{ 'has-result': outPaintingUrl }">
+                    <div class="section-card" :class="{ 'full-width': !outPaintingUrl }">
+                        <h3 class="section-title">{{ outPaintingUrl ? '原始图片' : '原图' }}</h3>
+                        <div class="image-container">
+                            <img :src="props.picture?.url" />
+                        </div>
                     </div>
-                </a-col>
-                <a-col :span="span" v-if="outPaintingUrl">
-                    <h3>扩充结果</h3>
-                    <div>
-                        <img :src="outPaintingUrl"
-                            style="width: 100%; height: 100%; object-fit: cover;cursor: pointer;"></img>
+                    <div class="section-card" v-if="outPaintingUrl">
+                        <h3 class="section-title">扩充结果</h3>
+                        <div class="image-container">
+                            <img :src="outPaintingUrl" @click="openImagePreview(outPaintingUrl)" />
+                        </div>
                     </div>
-                </a-col>
-            </a-row>
-            <div style="margin-top: 16px;"></div>
-            <a-flex justify="center" gap="16">
-                <a-button type="primary" ghost :loading="loading" @click="onStart">开始生成</a-button>
-                <a-button type="primary" @click="onSave" :loading="saveLoading" v-if="outPaintingUrl">保存结果</a-button>
-            </a-flex>
-            <a-flex justify="right">
-                <a-button type="link" :loading="saveLoading" v-if="outPaintingUrl"
-                    @click="openImagePreview(outPaintingUrl)">
-                    <SearchOutlined />查看详情
-                </a-button>
-            </a-flex>
-            <a-popconfirm title="开启之后扩图所需要的时间会增加" ok-text="开启" cancel-text="取消" @confirm="confirm">
-                <a href="#"><span style="margin-bottom: 100px;">高级模式</span></a>
-            </a-popconfirm>
-            <CheckCircleTwoTone v-if="bestQuality" style="margin-left: 3px;" />
-            <CloseCircleTwoTone v-else style="margin-left: 3px;" />
-            <a-button type="link" @click="cancel">
-                关闭高级模式
-            </a-button>
-            <a-card style="margin-top: 16px;">
-                <a-typography-paragraph>
-                    <h5 style="color: #80a6ec;">* 扩图的时候需要遵守下面的规则</h5>
-                </a-typography-paragraph>
-                <a-typography-paragraph>
-                    * 图像格式: JPG、JPEG、PNG、HEIF、WEBP。
-                </a-typography-paragraph>
-                <a-typography-paragraph>
-                    * 图像大小: 不超过10MB。
-                </a-typography-paragraph>
-                <a-typography-paragraph>
-                    * 图像分辨率: 不低于512x512像素且不超过4096x4096像素。
-                </a-typography-paragraph>
-                <a-typography-paragraph>
-                    * 图像单边长度范围：[512, 4096]，单位像素。
-                </a-typography-paragraph>
-            </a-card>
-        </a-modal>
-        <!-- 新增：图片预览遮罩层，独立于模态框，显示在最顶层 -->
+                </div>
+                
+                <div class="action-section">
+                    <div class="button-group">
+                        <AppButton type="primary" :loading="loading" @click="onStart">
+                            开始生成
+                        </AppButton>
+                        <AppButton v-if="outPaintingUrl" :loading="saveLoading" @click="onSave">
+                            保存结果
+                        </AppButton>
+                    </div>
+                    
+                    <div class="mode-toggle">
+                        <APopconfirm title="开启之后扩图所需要的时间会增加" ok-text="开启" cancel-text="取消" @confirm="confirm">
+                            <a class="mode-link">高级模式</a>
+                        </APopconfirm>
+                        <CheckCircleTwoTone v-if="bestQuality" />
+                        <CloseCircleTwoTone v-else />
+                        <a class="mode-link-close" v-if="bestQuality" @click="cancel">关闭</a>
+                    </div>
+                    
+                    <div class="tips-card">
+                        <h5>扩图规则说明</h5>
+                        <p>• 图像格式: JPG、JPEG、PNG、HEIF、WEBP</p>
+                        <p>• 图像大小: 不超过10MB</p>
+                        <p>• 图像分辨率: 不低于512x512像素且不超过4096x4096像素</p>
+                        <p>• 图像单边长度范围: [512, 4096]，单位像素</p>
+                    </div>
+                </div>
+            </div>
+        </AppModal>
+        
         <div v-if="previewVisible" class="image-preview-overlay" @click="closeImagePreview">
             <img :src="previewUrl" alt="预览大图" @click.stop />
             <span class="preview-close-btn" @click="closeImagePreview">&times;</span>
@@ -67,10 +59,12 @@ import request from '@/common/request';
 import { message } from 'ant-design-vue';
 import { onMounted, onUnmounted, ref } from 'vue';
 import {
-    SearchOutlined,
     CheckCircleTwoTone,
     CloseCircleTwoTone,
 } from '@ant-design/icons-vue';
+import { Popconfirm as APopconfirm } from 'ant-design-vue';
+import AppModal from '@/components/ui/AppModal.vue';
+import AppButton from '@/components/ui/AppButton.vue';
 const props = defineProps({
     picture: {
         type: Object,
@@ -223,33 +217,127 @@ const closeImagePreview = () => {
     document.body.style.overflow = '';
 };
 // ---- 气泡确认框函数 ----
-const confirm = e => {
-    bestQuality.value = true
+const confirm = () => {
+    bestQuality.value = true;
+    message.success('已开启高级模式');
 };
+
 const cancel = () => {
     bestQuality.value = false;
-}
+};
+
 onUnmounted(() => {
     clearPolling();
 })
 </script>
 
 <style scoped>
-/* 最简单的版本 - 只加背景颜色 */
-.ai-expand-simple {
-    background-color: #f0f7ff;
-    /* 浅蓝色背景 */
-    padding: 20px 40px;
-    border-radius: 12px;
-    font-family: 'Microsoft YaHei', sans-serif;
-    font-size: 32px;
-    font-weight: bold;
-    color: #80a6ec;
-    /* 深蓝色文字 */
-    display: inline-block;
+.ai-expand-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
-/* 新增：图片预览遮罩层样式 */
+.image-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+.image-section.has-result {
+    grid-template-columns: 1fr 1fr;
+}
+
+.section-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    border: 1px solid var(--border-color);
+}
+
+.section-card.full-width {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 12px 0;
+}
+
+.image-container {
+    width: 100%;
+    height: 300px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.image-container img:hover {
+    transform: scale(1.02);
+}
+
+.action-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.button-group {
+    display: flex;
+    gap: 12px;
+}
+
+.mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mode-link {
+    color: var(--accent-primary);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.mode-link:hover {
+    text-decoration: underline;
+}
+
+.tips-card {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    width: 100%;
+    max-width: 500px;
+}
+
+.tips-card h5 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    margin: 0 0 12px 0;
+}
+
+.tips-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 4px 0;
+    line-height: 1.6;
+}
+
+/* 图片预览遮罩层样式 */
 .image-preview-overlay {
     position: fixed;
     top: 0;
@@ -261,7 +349,6 @@ onUnmounted(() => {
     justify-content: center;
     align-items: center;
     z-index: 10000;
-    /* 确保在模态框之上（antd modal z-index 约为1000） */
     cursor: pointer;
 }
 
@@ -296,5 +383,11 @@ onUnmounted(() => {
 .preview-close-btn:hover {
     background: rgba(255, 255, 255, 0.4);
     transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+    .image-section {
+        grid-template-columns: 1fr;
+    }
 }
 </style>

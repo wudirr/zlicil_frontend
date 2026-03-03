@@ -1,5 +1,5 @@
 <template>
-  <div class="app-select" :class="{ 'app-select--open': open, 'app-select--disabled': disabled }">
+  <div class="app-select" :class="{ 'app-select--open': open, 'app-select--disabled': disabled, 'app-select--inline': inline }">
     <label v-if="label" class="app-select__label">{{ label }}</label>
     <div class="app-select__wrapper" @click="toggleDropdown">
       <span class="app-select__value">
@@ -19,7 +19,7 @@
       </span>
     </div>
     <Transition name="dropdown">
-      <div v-if="open" class="app-select__dropdown">
+      <div v-if="open" class="app-select__dropdown" :class="{ 'app-select__dropdown--inline': inline }">
         <input 
           v-if="allowCreate"
           v-model="customInput"
@@ -74,12 +74,30 @@ const props = defineProps({
   allowCreate: {
     type: Boolean,
     default: false
+  },
+  open: {
+    type: Boolean,
+    default: undefined
+  },
+  dropdownStyle: {
+    type: String,
+    default: 'dropdown'
+  },
+  inline: {
+    type: Boolean,
+    default: false
   }
 })
 
 const emit = defineEmits(['update:modelValue', 'create'])
 
-const open = ref(false)
+const internalOpen = ref(false)
+const open = computed(() => {
+  if (props.open !== undefined) {
+    return props.open
+  }
+  return internalOpen.value
+})
 const customInput = ref('')
 
 const selectedLabel = computed(() => {
@@ -89,18 +107,26 @@ const selectedLabel = computed(() => {
 
 const toggleDropdown = () => {
   if (!props.disabled) {
-    open.value = !open.value
+    if (props.open !== undefined) {
+      emit('update:open', !props.open)
+    } else {
+      internalOpen.value = !internalOpen.value
+    }
   }
 }
 
 const selectOption = (option) => {
   emit('update:modelValue', option.value)
-  open.value = false
+  if (props.open === undefined) {
+    internalOpen.value = false
+  }
 }
 
 const handleClear = () => {
   emit('update:modelValue', '')
-  open.value = false
+  if (props.open === undefined) {
+    internalOpen.value = false
+  }
 }
 
 const createCustomOption = () => {
@@ -108,7 +134,9 @@ const createCustomOption = () => {
     emit('update:modelValue', customInput.value)
     emit('create', customInput.value)
     customInput.value = ''
-    open.value = false
+    if (props.open === undefined) {
+      internalOpen.value = false
+    }
   }
 }
 
@@ -117,7 +145,9 @@ const handleCustomBlur = () => {
     emit('update:modelValue', customInput.value)
     emit('create', customInput.value)
     customInput.value = ''
-    open.value = false
+    if (props.open === undefined) {
+      internalOpen.value = false
+    }
   }
 }
 
@@ -221,7 +251,7 @@ onUnmounted(() => {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);
-  z-index: 100;
+  z-index: 9999;
   max-height: 200px;
   overflow-y: auto;
 }
@@ -269,5 +299,25 @@ onUnmounted(() => {
 .dropdown-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+.app-select--inline .app-select__wrapper {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.app-select--inline .app-select__dropdown--inline {
+  position: relative;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  box-shadow: none;
+  border-top: none;
+  z-index: 1;
+}
+
+.app-select--inline.app-select--open .app-select__wrapper {
+  border-color: var(--accent-primary);
 }
 </style>

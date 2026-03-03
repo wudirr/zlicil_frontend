@@ -2,52 +2,48 @@
     <div id="managerSpace" style="max-width: 1440px; margin: 0 auto;">
         <div class="search_form" style="margin-top: 20px;">
             <a-space>
-                <a-input v-model:value="searchParams.userAccount" placeholder="请输入账户" style="max-width: 240px"
-                    @press-enter="doAdd" allow-clear />
-                <span></span>
-                <a-button type="primary" @click="doAdd">添加用户</a-button>
+                <AppInput v-model="searchParams.userAccount" placeholder="请输入账户" style="max-width: 240px"
+                    @keydownEnter="doAdd" allow-clear />
+                <AppButton type="primary" @click="doAdd">添加用户</AppButton>
             </a-space>
         </div>
         <div style="margin-bottom: 16px;"></div>
-        <a-table :columns="columns" :data-source="data">
-            <template #bodyCell="{ column, record }">
-                <template v-if="column.key === 'user'">
-                    <a-avatar :src="record.userVO.userAvatar" size="large" />
-                    <span style="margin-left: 12px; color: grey;">{{ record.userVO.userAccount ?? '匿名' }}</span>
-                </template>
-                <template v-else-if="column.key === 'role'">
-                    <a-select v-model:value="record.spaceRole" :options="SPACE_ROLE_OPTIONS"
-                        v-if="userId !== record.userVO.id" size="large" class="custom-select"
-                        @change="(value) => onChange(value, record.id)">
-                    </a-select>
-                    <a-tag color="green"
-                        v-else-if="record.spaceRole === SPACE_ROLE_ENUM.VIEWER && userId === record.userVO.id">
-                        {{ SPACE_ROLE_MAP[record.spaceRole] || '浏览者' }}
-                    </a-tag>
-                    <a-tag color="cyan"
-                        v-else-if="record.spaceRole === SPACE_ROLE_ENUM.EDITOR && userId === record.userVO.id">
-                        {{ SPACE_ROLE_MAP[record.spaceRole] || '浏览者' }}
-                    </a-tag>
-                    <a-tag color="orange"
-                        v-else-if="record.spaceRole === SPACE_ROLE_ENUM.ADMIN && userId === record.userVO.id">
-                        {{ SPACE_ROLE_MAP[record.spaceRole] || '浏览者' }}
-                    </a-tag>
-                </template>
-                <template v-else-if="column.key === 'joinTime'">
-                    <a-tooltip>
-                        <template #title>{{ record.createTime }}</template>
-                        {{ record.createTime }}
-                    </a-tooltip>
-                </template>
-                <template v-else-if="column.key === 'action'">
-                    <a-space>
-                        <a-button type="link" danger @click="doDelete(record.id, record.userVO.id)">
-                            删除
-                        </a-button>
-                    </a-space>
-                </template>
+        <AppTable :columns="columns" :data="data">
+            <template #user="{ record }">
+                <a-avatar :src="record.userVO.userAvatar" size="large" />
+                <span style="margin-left: 12px; color: var(--text-secondary);">{{ record.userVO.userAccount ?? '匿名' }}</span>
             </template>
-        </a-table>
+            <template #role="{ record }">
+                <a-select 
+                    v-if="userId !== record.userVO.id" 
+                    v-model:value="record.spaceRole" 
+                    :options="SPACE_ROLE_OPTIONS"
+                    size="large" 
+                    class="custom-select role-select"
+                    @change="(value) => onChange(value, record.id)"
+                />
+                <AppTag v-else-if="record.spaceRole === SPACE_ROLE_ENUM.VIEWER && userId === record.userVO.id" type="green">
+                    {{ SPACE_ROLE_MAP[record.spaceRole] || '浏览者' }}
+                </AppTag>
+                <AppTag v-else-if="record.spaceRole === SPACE_ROLE_ENUM.EDITOR && userId === record.userVO.id" type="cyan">
+                    {{ SPACE_ROLE_MAP[record.spaceRole] || '浏览者' }}
+                </AppTag>
+                <AppTag v-else-if="record.spaceRole === SPACE_ROLE_ENUM.ADMIN && userId === record.userVO.id" type="orange">
+                    {{ SPACE_ROLE_MAP[record.spaceRole] || '浏览者' }}
+                </AppTag>
+            </template>
+            <template #joinTime="{ record }">
+                <a-tooltip>
+                    <template #title>{{ record.createTime }}</template>
+                    {{ record.createTime }}
+                </a-tooltip>
+            </template>
+            <template #action="{ record }">
+                <AppButton type="danger" size="small" @click="doDelete(record.id, record.userVO.id)">
+                    删除
+                </AppButton>
+            </template>
+        </AppTable>
     </div>
 
 </template>
@@ -59,6 +55,10 @@ import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
 import { message, Modal } from 'ant-design-vue';
 import { computed, createVNode, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AppInput from '@/components/ui/AppInput.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppTag from '@/components/ui/AppTag.vue';
+import AppTable from '@/components/ui/AppTable.vue';
 const columns = [
     {
         title: '用户',
@@ -172,3 +172,14 @@ const doAdd = async () => {
     }
 }
 </script>
+
+<style scoped>
+.role-select :deep(.ant-select-selector) {
+    background: var(--bg-tertiary) !important;
+    border-color: var(--border-color) !important;
+}
+.role-select :deep(.ant-select-selection-item) {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+</style>
