@@ -2,7 +2,7 @@
   <div class="app-select" :class="{ 'app-select--open': open, 'app-select--disabled': disabled, 'app-select--inline': inline }">
     <label v-if="label" class="app-select__label">{{ label }}</label>
     <div class="app-select__wrapper" @click="toggleDropdown">
-      <span class="app-select__value">
+      <span class="app-select__value" :class="{ 'app-select__value--placeholder': !selectedLabel }">
         {{ selectedLabel || placeholder }}
       </span>
       <span class="app-select__suffix">
@@ -210,6 +210,10 @@ onUnmounted(() => {
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--text-primary);
+}
+
+.app-select__value--placeholder {
+  color: var(--text-tertiary);
 }
 
 .app-select__arrow {

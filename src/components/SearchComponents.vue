@@ -227,6 +227,10 @@ onMounted(() => {
   border-color: rgba(255, 255, 255, 0.25);
 }
 
+.search-panel :deep(.app-input__field)::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
 .search-panel :deep(.app-select__wrapper) {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -234,6 +238,24 @@ onMounted(() => {
 
 .search-panel :deep(.app-select__value) {
   color: var(--text-tertiary);
+}
+
+.search-panel :deep(.app-select__value--placeholder) {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.search-panel :deep(.app-select__value:not(.app-select__value--placeholder)) {
+  color: var(--text-primary) !important;
+}
+
+.search-panel :deep(.app-select__wrapper) {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.search-panel :deep(.app-select__wrapper:hover) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .search-row {
@@ -326,7 +348,7 @@ onMounted(() => {
 }
 
 .tag-input-wrapper .tag-input::placeholder {
-  color: var(--text-tertiary);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .search-actions {
