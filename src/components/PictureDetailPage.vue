@@ -192,7 +192,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, watchEffect, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, watchEffect, onMounted, onUnmounted, createVNode } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import request from '@/common/request'
 import { formatSize } from '@/common/formatUtil'
@@ -201,6 +201,8 @@ import { useUserLoginStore } from '@/stores/userLogin'
 import { SPACE_PERMISSION_ENUM } from '@/common/SpacePermission'
 import AppModal from '@/components/ui/AppModal.vue'
 import { useBackgroundImageStore } from '@/stores/backgroundImage'
+import { ExclamationCircleOutlined } from '@ant-design/icons-vue'
+import { Modal, message } from 'ant-design-vue'
 
 const bgStore = useBackgroundImageStore()
 
@@ -290,19 +292,31 @@ const doEdit = () => {
 }
 
 const doDelete = () => {
-  if (confirm('确定要删除这张图片吗？')) {
-    deletePicture()
-  }
+  Modal.confirm({
+    title: '确认删除',
+    icon: createVNode(ExclamationCircleOutlined),
+    content: '确定要删除这张图片吗？此操作不可恢复。',
+    okText: '确认删除',
+    cancelText: '取消',
+    centered: true,
+    onOk: deletePicture,
+    okButtonProps: {
+      danger: true
+    }
+  })
 }
 
 const deletePicture = async () => {
   const res = await request.post('/api/picture/delete', { id: props.id })
   if (res?.code === 200) {
+    message.success('删除成功')
     if (spaceId.value) {
       router.replace(`/space/${spaceId.value}`)
     } else {
       router.replace('/')
     }
+  } else {
+    message.error('删除失败：' + (res?.message || '未知错误'))
   }
 }
 

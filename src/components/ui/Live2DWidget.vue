@@ -40,8 +40,9 @@ onMounted(() => {
       isLocalModel: true,
       waifuPath: live2dPath + 'waifu-tips.json',
       modelsPath: live2dPath + 'model',
+      drag: true,
       modelListPath: live2dPath + 'model/model_list.json',
-      tools: ['hitokoto', 'switch-model', 'switch-texture', 'photo', 'info', 'quit']
+      tools: ['hitokoto', 'switch-model', 'switch-texture', 'photo', 'quit']
     })
   })
 })

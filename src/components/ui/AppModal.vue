@@ -30,6 +30,8 @@
 </template>
 
 <script setup>
+import { watch } from 'vue'
+
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -55,7 +57,16 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'close'])
 
+watch(() => props.modelValue, (newVal) => {
+  if (newVal) {
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = ''
+  }
+})
+
 const close = () => {
+  document.body.style.overflow = ''
   emit('update:modelValue', false)
   emit('close')
 }

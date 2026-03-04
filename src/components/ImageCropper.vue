@@ -1,5 +1,5 @@
 <template>
-    <AppModal v-model="visible" title="裁剪图片" size="large" :centered="true">
+    <AppModal v-model="visible" title="裁剪图片" size="large" :centered="true" @close="closeModal">
         <div id="imageCropper">
             <div class="cropper-container">
                 <vue-cropper ref="cropperRef" :img='props.picture.url' :output-size="1"

@@ -400,8 +400,9 @@ const submitBatchEdit = async () => {
 }
 
 .progress-label {
-  font-size: 13px;
-  color: var(--text-tertiary);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .progress-bar {
