@@ -37,13 +37,13 @@ const meteorCount = 15
 
 const getMeteorStyle = (index) => {
   const delay = Math.random() * 15
-  const duration = 2 + Math.random() * 3
-  const left = Math.random() * 100
+  const duration = 2 + Math.random() * 2
+  const right = Math.random() * 60
   
   return {
     animationDelay: `${delay}s`,
     animationDuration: `${duration}s`,
-    left: `${left}%`,
+    right: `${right}%`,
   }
 }
 
@@ -157,7 +157,7 @@ body {
   top: -10%;
   width: 2px;
   height: 40px;
-  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,1));
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,0.8));
   border-radius: 2px;
   transform: rotate(30deg);
   animation: meteor-fall linear infinite;
@@ -165,26 +165,26 @@ body {
 }
 
 [data-theme="dark"] .meteor {
-  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.5), rgba(255,255,255,1));
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.5), rgba(255,255,255,0.8));
   box-shadow: 0 0 8px rgba(255,255,255,0.6);
 }
 
 [data-theme="light"] .meteor {
-  background: linear-gradient(to bottom, rgba(80,80,80,0), rgba(80,80,80,0.3), rgba(80,80,80,0.7));
+  background: linear-gradient(to bottom, rgba(80,80,80,0), rgba(80,80,80,0.3), rgba(80,80,80,0.5));
   box-shadow: 0 0 5px rgba(80,80,80,0.4);
   opacity: 0;
 }
 
 @keyframes meteor-fall {
   0% {
-    transform: translateY(0) rotate(30deg);
+    transform: translate(0, 0) rotate(30deg);
     opacity: 0;
   }
   10% {
     opacity: 1;
   }
   100% {
-    transform: translateY(120vh) rotate(30deg);
+    transform: translate(-80vw, 120vh) rotate(30deg);
     opacity: 0;
   }
 }
