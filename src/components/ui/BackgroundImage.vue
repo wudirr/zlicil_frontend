@@ -1,4 +1,5 @@
 <template>
+  <MeteorShower />
   <Transition name="bg-fade">
     <div 
       v-if="imageUrl && isDarkTheme"
@@ -23,6 +24,7 @@ import { ref, watch, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundImageStore } from '@/stores/backgroundImage'
 import { useThemeStore } from '@/stores/theme'
+import MeteorShower from './MeteorShower.vue'
 
 const bgStore = useBackgroundImageStore()
 const { imageUrl } = storeToRefs(bgStore)
@@ -66,6 +68,17 @@ watch(imageUrl, async (newUrl, oldUrl) => {
 </script>
 
 <style scoped>
+.meteor-shower {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
 .bg-image-wrapper {
   position: fixed;
   top: 0;

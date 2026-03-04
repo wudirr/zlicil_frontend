@@ -1,5 +1,13 @@
 <template>
   <div id="App" :class="['app-container', { 'dark-mode': isDark }]">
+    <div class="meteor-shower">
+      <div 
+        v-for="i in meteorCount" 
+        :key="i" 
+        class="meteor"
+        :style="getMeteorStyle(i)"
+      ></div>
+    </div>
     <BackgroundImage />
     <template v-if="route.path.includes('/user') && !route.path.includes('/manager') ">
       <RouterView />
@@ -24,6 +32,20 @@ const themeStore = useThemeStore();
 const { theme } = storeToRefs(themeStore);
 const isDark = theme.value === 'dark';
 const bgStore = useBackgroundImageStore();
+
+const meteorCount = 15
+
+const getMeteorStyle = (index) => {
+  const delay = Math.random() * 15
+  const duration = 2 + Math.random() * 3
+  const left = Math.random() * 100
+  
+  return {
+    animationDelay: `${delay}s`,
+    animationDuration: `${duration}s`,
+    left: `${left}%`,
+  }
+}
 
 watch(() => bgStore.imageUrl, async (newUrl) => {
   await nextTick();
@@ -116,5 +138,54 @@ body {
 ::selection {
   background: var(--accent-primary);
   color: white;
+}
+
+/* 流星雨样式 */
+.meteor-shower {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.meteor {
+  position: absolute;
+  top: -10%;
+  width: 2px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,1));
+  border-radius: 2px;
+  transform: rotate(30deg);
+  animation: meteor-fall linear infinite;
+  opacity: 0;
+}
+
+[data-theme="dark"] .meteor {
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.5), rgba(255,255,255,1));
+  box-shadow: 0 0 8px rgba(255,255,255,0.6);
+}
+
+[data-theme="light"] .meteor {
+  background: linear-gradient(to bottom, rgba(80,80,80,0), rgba(80,80,80,0.3), rgba(80,80,80,0.7));
+  box-shadow: 0 0 5px rgba(80,80,80,0.4);
+  opacity: 0;
+}
+
+@keyframes meteor-fall {
+  0% {
+    transform: translateY(0) rotate(30deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120vh) rotate(30deg);
+    opacity: 0;
+  }
 }
 </style>
