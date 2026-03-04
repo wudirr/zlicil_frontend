@@ -61,15 +61,17 @@ const siderStore = useSiderStore();
 }
 
 .layout-header {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 100;
+  left: 0;
+  right: 0;
+  z-index: 1000;
 }
 
 .layout-body {
   display: flex;
   flex: 1;
-  padding: 24px;
+  padding: 88px 24px 24px 24px;
   gap: 16px;
   position: relative;
 }
@@ -86,22 +88,22 @@ const siderStore = useSiderStore();
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 64px;
   border: none;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg-secondary);
   color: var(--text-secondary);
-  border-radius: 50%;
+  border-radius: 0 8px 8px 0;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-color);
+  border-left: none;
   transition: all var(--transition-fast);
 }
 
 .sider-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  color: var(--accent-primary);
+  width: 36px;
 }
 
 .layout-sider {

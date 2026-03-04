@@ -484,6 +484,11 @@ const handleTagsChange = (tags) => {
 [data-theme="dark"] .title-text {
 }
 
+[data-theme="light"] .title-text {
+  color: #1a1a1a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
 [data-theme="dark"] .filter-bar {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }

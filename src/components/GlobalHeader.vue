@@ -1,5 +1,5 @@
 <template>
-  <div id="globalHeader">
+  <div id="globalHeader" :class="{ 'header-hidden': isHidden }">
     <div class="header-left">
       <div class="logo">
         <img src="../assets/logo.png" alt="logo" class="logo-image">
@@ -78,6 +78,9 @@ const items = ref([]);
 const showUserMenu = ref(false);
 const route = useRoute();
 
+const isHidden = ref(false);
+let lastScrollY = 0;
+
 const currentPath = computed(() => route.path);
 
 const visibleItems = computed(() => items.value.filter(item => item.key));
@@ -111,6 +114,20 @@ onMounted(async () => {
       label: route.name
     })
   })
+
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY;
+    if (currentScrollY <= 0) {
+      isHidden.value = false;
+    } else if (currentScrollY > lastScrollY) {
+      isHidden.value = true;
+    } else {
+      isHidden.value = false;
+    }
+    lastScrollY = currentScrollY;
+  };
+
+  window.addEventListener('scroll', handleScroll, { passive: true });
 })
 
 const router = useRouter();
@@ -178,14 +195,24 @@ router.afterEach((to, from, next) => {
   justify-content: space-between;
   height: 64px;
   padding: 0 32px;
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-color);
-  position: sticky;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  position: fixed;
   top: 0;
-  z-index: 100;
-  transition: background var(--transition-medium), border-color var(--transition-medium);
+  left: 0;
+  right: 0;
+  z-index: 1001;
+  transition: background var(--transition-medium), border-color var(--transition-medium), transform 0.3s ease;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+
+[data-theme="light"] #globalHeader {
+  background: var(--bg-primary);
+}
+
+#globalHeader.header-hidden {
+  transform: translateY(-100%);
 }
 
 .header-left {
