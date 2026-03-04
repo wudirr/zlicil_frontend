@@ -18,6 +18,7 @@ coverage
 .vscode/*
 !.vscode/extensions.json
 .idea
+/live2d-widget
 .opencode
 examples
 my-skill

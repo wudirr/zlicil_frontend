@@ -1,5 +1,11 @@
 <template>
   <div id="pictureDetailPage">
+    <button class="extend prev" @click="goBack">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M12 19l-7-7 7 7"/>
+      </svg>
+      返回
+    </button>
     <div class="detail-layout">
       <div class="detail-main">
         <div class="image-viewer" @click="showFullscreen = true">
@@ -208,6 +214,11 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
+
+const goBack = () => {
+  router.back()
+}
+
 const spaceId = ref(route.query.spaceId)
 const pictureVO = ref({})
 const user = ref({})
@@ -304,6 +315,28 @@ const goToDetail = (id) => {
 <style scoped>
 #pictureDetailPage {
   min-height: calc(100vh - 150px);
+  position: relative;
+}
+
+.extend.prev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: 16px;
+}
+
+.extend.prev:hover {
+  background: var(--bg-tertiary);
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
 }
 
 .detail-layout {

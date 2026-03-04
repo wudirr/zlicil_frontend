@@ -9,6 +9,7 @@
       ></div>
     </div>
     <BackgroundImage />
+    <Live2DWidget />
     <template v-if="route.path.includes('/user') && !route.path.includes('/manager') ">
       <RouterView />
     </template>
@@ -26,6 +27,7 @@ import { useThemeStore } from '@/stores/theme';
 import { storeToRefs } from 'pinia';
 import { onMounted, watch, nextTick } from 'vue';
 import { useBackgroundImageStore } from '@/stores/backgroundImage';
+import Live2DWidget from './components/ui/Live2DWidget.vue';
 
 const route = useRoute();
 const themeStore = useThemeStore();
