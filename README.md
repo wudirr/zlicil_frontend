@@ -134,7 +134,7 @@ src/main/java/com/qysoft/zelinicil/
 
 | 系统架构 |
 |----------|
-| ![系统架构](.src/assests/zlicil架构图.png) |
+| ![系统架构](./src/assets/zlicil架构图.png) |
 
 ### 核心功能
 
