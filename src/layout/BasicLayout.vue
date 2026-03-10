@@ -127,20 +127,38 @@ const siderStore = useSiderStore();
 .layout-footer {
   text-align: center;
   padding: 20px;
-  background: var(--bg-secondary);
+  background: transparent;
+  border-top: 1px solid transparent;
+}
+
+[data-theme="light"] .layout-footer {
+  background: var(--bg-primary);
   border-top: 1px solid var(--border-color);
 }
 
 .footer-link {
   font-family: var(--font-display);
   font-size: 16px;
-  color: var(--text-tertiary);
+  font-weight: 500;
+  color: var(--text-secondary);
   text-decoration: none;
-  transition: color var(--transition-fast);
+  transition: all var(--transition-fast);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] .footer-link {
+  background: rgba(255, 255, 255, 0.6);
+  text-shadow: none;
 }
 
 .footer-link:hover {
   color: var(--accent-primary);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 @media (max-width: 768px) {
