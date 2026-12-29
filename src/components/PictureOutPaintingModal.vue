@@ -6,42 +6,40 @@
                     <div class="section-card" :class="{ 'full-width': !outPaintingUrl }">
                         <h3 class="section-title">{{ outPaintingUrl ? '原始图片' : '原图' }}</h3>
                         <div class="image-container">
-                            <img :src="props.picture?.url" />
+                            <img :src="props.picture?.url" alt="原图" @click="openImagePreview(props.picture.url)" />
                         </div>
                     </div>
                     <div class="section-card" v-if="outPaintingUrl">
-                        <h3 class="section-title">扩充结果</h3>
+                        <h3 class="section-title">扩图结果</h3>
                         <div class="image-container">
-                            <img :src="outPaintingUrl" @click="openImagePreview(outPaintingUrl)" />
+                            <img :src="outPaintingUrl" alt="扩图结果" @click="openImagePreview(outPaintingUrl)" />
                         </div>
                     </div>
                 </div>
                 
                 <div class="action-section">
                     <div class="button-group">
-                        <AppButton type="primary" :loading="loading" @click="onStart">
-                            开始生成
+                        <AppButton type="primary" :loading="loading" :disabled="saveLoading || !props.picture?.id" @click="onStart">
+                            {{ outPaintingUrl ? '重新生成' : '开始生成' }}
                         </AppButton>
                         <AppButton v-if="outPaintingUrl" :loading="saveLoading" @click="onSave">
                             保存结果
                         </AppButton>
                     </div>
                     
-                    <div class="mode-toggle">
-                        <APopconfirm title="开启之后扩图所需要的时间会增加" ok-text="开启" cancel-text="取消" @confirm="confirm">
-                            <a class="mode-link">高级模式</a>
-                        </APopconfirm>
-                        <CheckCircleTwoTone v-if="bestQuality" />
-                        <CloseCircleTwoTone v-else />
-                        <a class="mode-link-close" v-if="bestQuality" @click="cancel">关闭</a>
+                    <p v-if="loading" role="status">千问正在向四周扩图，请稍候…</p>
+                    <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
+
+                    <div class="mode-toggle" aria-disabled="true" title="当前模型暂不支持高级模式">
+                        <span class="mode-link">高级模式</span>
+                        <CloseCircleTwoTone />
                     </div>
-                    
+
                     <div class="tips-card">
                         <h5>扩图规则说明</h5>
-                        <p>• 图像格式: JPG、JPEG、PNG、HEIF、WEBP</p>
-                        <p>• 图像大小: 不超过10MB</p>
-                        <p>• 图像分辨率: 不低于512x512像素且不超过4096x4096像素</p>
-                        <p>• 图像单边长度范围: [512, 4096]，单位像素</p>
+                        <p>• 以原图为中心，向上下左右延展画面。原图宽高比需在 1:8 至 8:1 之间。</p>
+                        <p>• AI 可能调整原图细节，点击图片可放大对比。</p>
+                        <p>• 保存结果将替换原图，请在确认效果后保存。</p>
                     </div>
                 </div>
             </div>
@@ -55,14 +53,10 @@
 </template>
 
 <script setup>
-import request from '@/common/request';
+import myAxios from '@/common/myAxios';
 import { message } from 'ant-design-vue';
-import { onMounted, onUnmounted, ref } from 'vue';
-import {
-    CheckCircleTwoTone,
-    CloseCircleTwoTone,
-} from '@ant-design/icons-vue';
-import { Popconfirm as APopconfirm } from 'ant-design-vue';
+import { onUnmounted, ref, watch } from 'vue';
+import { CloseCircleTwoTone } from '@ant-design/icons-vue';
 import AppModal from '@/components/ui/AppModal.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 const props = defineProps({
@@ -83,152 +77,126 @@ const props = defineProps({
         required: true,
     },
 })
-const span = ref('');
+const tasksUrl = '/api/picture/v2/outpainting/tasks';
+const requestConfig = { timeout: 40000 };
+const visible = ref(false);
 const loading = ref(false);
 const saveLoading = ref(false);
 const outPaintingUrl = ref('');
-const visible = ref(false)
-const taskId = ref('');
+const errorMessage = ref('');
+const previewUrl = ref('');
+const previewVisible = ref(false);
+
+let timer;
+let revision = 0;
+let taskId = '';
+let deadline = 0;
+
 const openModal = () => {
     visible.value = true;
-}
-const closeModal = () => {
-    visible.value = false;
-}
-defineExpose({
-    openModal,
-})
-//定义轮询计时器
-let pollingTimer = null;
-const bestQuality = ref(false);
-const onStart = async () => {
-    loading.value = true;
-    //开始发送请求,创建扩图任务
-    try {
-        const res = await request.post('/api/picture/create/task', {
-            parameters: {
-                bestQuality: bestQuality.value
-            },
-            pictureId: props.picture?.id
-        })
-        if (res?.code === 200) {
-            message.success('正在扩图,请耐心等待不要退出')
-            taskId.value = res.data;
-            //开始轮询查看任务是否返回结果
-            startPolling();
-        } else {
-            message.error('操作失败' + res?.message);
-            loading.value = false;
-        }
-    } catch (e) {
-        loading.value = false;
-    }
-}
-const onSave = async () => {
-    saveLoading.value = true;
-    //根据url进行上传
-    try {
-        const res = await request.post('/api/picture/upload/url', {
-            url: outPaintingUrl.value,
-            id: props.picture.id,
-            spaceId: props.spaceId,
-            prefixName: props.picture.name
-        });
-        message.success('保存中,请稍后...');
-        if (res?.code === 200) {
-            message.success('保存成功');
-            //执行回调函数
-            props.onSuccess(res.data);
-            outPaintingUrl.value = ''
-        } else {
-            message.error(`保存失败:${res?.message}`);
-        }
-    } finally {
-        visible.value = false;
-        saveLoading.value = false;
-    }
-}
-//----- 轮询方法 3s一次 -----
-const startPolling = () => {
-    if (!taskId.value) return;
-    try {
-        pollingTimer = setInterval(async () => {
-            //发送请求
-            const res = await request.get('/api/picture/get/task/result', {
-                taskId: taskId.value
-            })
-            if (res?.code === 200) {
-                const output = res.data.output;
-                if (output.taskStatus === 'SUCCEEDED') {
-                    //图片处理成功
-                    outPaintingUrl.value = output.outputImageUrl;
-                    span.value = 12;
-                    loading.value = false;
-                    //执行清理函数
-                    clearPolling();
-                } else if (output.taskStatus === 'FAILED') {
-                    alert('fail')
-                    //图片处理失败
-                    message.error('扩图失败');
-                    loading.value = false;
-                    clearPolling();
-                }
-            } else {
-                //清理轮询
-                message.error(`扩图失败:${res?.message}`);
-                loading.value = false;
-                clearPolling();
-            }
-        }, 3000)
-    } catch (e) {
-        //执行清理函数
-        console.error('轮询失败', e);
-        message.error('扩图失败');
-        loading.value = false;
-        clearPolling();
-    }
+};
+defineExpose({ openModal });
 
-}
-const clearPolling = () => {
-    //清理轮询的函数
-    if (pollingTimer) {
-        clearInterval(pollingTimer);
-        pollingTimer = null;
-        taskId.value = null;
-    }
-}
-// 新增：控制图片预览遮罩层的显示与隐藏
-const previewVisible = ref(false);
-const previewUrl = ref('');
-
-// 新增：打开图片预览的方法
 const openImagePreview = (url) => {
     previewUrl.value = url;
     previewVisible.value = true;
-    // 可选：禁止背景滚动
-    document.body.style.overflow = 'hidden';
 };
-
-// 新增：关闭图片预览的方法
 const closeImagePreview = () => {
     previewVisible.value = false;
     previewUrl.value = '';
-    // 恢复背景滚动
-    document.body.style.overflow = '';
-};
-// ---- 气泡确认框函数 ----
-const confirm = () => {
-    bestQuality.value = true;
-    message.success('已开启高级模式');
 };
 
-const cancel = () => {
-    bestQuality.value = false;
+const reset = () => {
+    revision++;
+    clearTimeout(timer);
+    taskId = '';
+    loading.value = false;
+    saveLoading.value = false;
+    outPaintingUrl.value = '';
+    errorMessage.value = '';
+    closeImagePreview();
 };
 
-onUnmounted(() => {
-    clearPolling();
-})
+const fail = (text) => {
+    loading.value = false;
+    errorMessage.value = text || '扩图失败，请稍后重试';
+};
+
+const poll = async (current) => {
+    if (!visible.value || current !== revision) return;
+    if (Date.now() >= deadline) {
+        fail('扩图等待超时，请稍后重试');
+        return;
+    }
+    try {
+        const res = await myAxios.get(`${tasksUrl}/${taskId}`, requestConfig);
+        if (current !== revision) return;
+        if (res?.code !== 200) return fail(res?.message);
+        const result = res.data;
+        if (result?.taskStatus === 'SUCCEEDED' && result.outputImageUrl) {
+            outPaintingUrl.value = result.outputImageUrl;
+            loading.value = false;
+        } else if (['PENDING', 'RUNNING'].includes(result?.taskStatus)) {
+            if (visible.value) timer = setTimeout(() => poll(current), 3000);
+        } else {
+            fail(result?.message);
+        }
+    } catch {
+        if (current === revision) fail('无法查询扩图进度，请检查网络后重试');
+    }
+};
+
+const onStart = async () => {
+    if (loading.value || saveLoading.value || !props.picture?.id) return;
+    reset();
+    const current = revision;
+    loading.value = true;
+    try {
+        const res = await myAxios.post(tasksUrl, { pictureId: props.picture.id }, requestConfig);
+        if (current !== revision) return;
+        if (res?.code !== 200 || !res.data) return fail(res?.message);
+        taskId = res.data;
+        deadline = Date.now() + 5 * 60 * 1000;
+        if (visible.value) timer = setTimeout(() => poll(current), 3000);
+    } catch {
+        if (current === revision) fail('创建扩图任务失败，请检查网络后重试');
+    }
+};
+
+const onSave = async () => {
+    if (saveLoading.value || !taskId || !outPaintingUrl.value) return;
+    const current = revision;
+    saveLoading.value = true;
+    errorMessage.value = '';
+    try {
+        const res = await myAxios.post(`${tasksUrl}/${taskId}/save`, null, { timeout: 90000 });
+        if (current !== revision) return;
+        if (res?.code !== 200 || !res.data) {
+            errorMessage.value = res?.message || '保存失败，请重试';
+            return;
+        }
+        message.success('保存成功');
+        visible.value = false;
+        reset();
+        props.onSuccess(res.data);
+    } catch {
+        if (current === revision) errorMessage.value = '保存失败，请检查网络后重试';
+    } finally {
+        if (current === revision) saveLoading.value = false;
+    }
+};
+
+// 关闭时暂停轮询，同一张图重新打开时继续查询，避免重复创建付费任务。
+watch(visible, (opened) => {
+    if (!opened) {
+        clearTimeout(timer);
+        closeImagePreview();
+    } else if (loading.value && taskId) {
+        poll(++revision);
+    }
+});
+watch(() => [props.picture?.id, props.picture?.url], reset);
+onUnmounted(reset);
 </script>
 
 <style scoped>
@@ -278,13 +246,19 @@ onUnmounted(() => {
 .image-container img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     cursor: pointer;
     transition: transform var(--transition-fast);
 }
 
-.image-container img:hover {
-    transform: scale(1.02);
+.action-section p[role] {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.action-section p[role="alert"] {
+    color: var(--error-color, #cf4040);
 }
 
 .action-section {
@@ -307,12 +281,8 @@ onUnmounted(() => {
 
 .mode-link {
     color: var(--accent-primary);
-    cursor: pointer;
+    cursor: not-allowed;
     font-size: 14px;
-}
-
-.mode-link:hover {
-    text-decoration: underline;
 }
 
 .tips-card {
@@ -386,7 +356,7 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
-    .image-section {
+    .image-section.has-result {
         grid-template-columns: 1fr;
     }
 }
